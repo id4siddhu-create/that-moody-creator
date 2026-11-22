@@ -51,7 +51,7 @@
     io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -10% 0px" });
 
     // Split big headings into letters that rise in
-    app.querySelectorAll(".r-head h2, .case-top h1, .contact h2, .bignum b").forEach((h) => {
+    app.querySelectorAll(".r-head h2:not(.split-title), .case-top h1, .bignum b").forEach((h) => {
       if (h.dataset.split) return; h.dataset.split = 1;
       const words = h.textContent.split(" ");
       h.setAttribute("aria-label", h.textContent);

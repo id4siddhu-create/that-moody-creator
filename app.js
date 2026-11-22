@@ -234,12 +234,22 @@
       <div class="wall">${S.more.map(([src, cap], i) => `<figure${lbAttr(src, i, "more")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
     </div></section>
 
-    <footer class="sheet contact" id="contact"><div class="wrap">
-      <h2 class="xl">Let's build the next launch.</h2>
-      <p>${esc(p.available)}</p>
-      <ul>${contactList()}</ul>
-      <p class="foot">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
-    </div></footer>`;
+    <footer class="sheet dark contact" id="contact">
+      <div class="dash wrap">
+        <div class="dash-title">
+          <div class="ch-name"><span class="ch-no">4</span><b>Contact</b></div>
+          <h2 class="split-title xl" aria-label="Let's talk"><span class="st-a" aria-hidden="true">Let's</span><span class="st-b" aria-hidden="true">Talk</span></h2>
+          <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Let's start a project")}">Start a project</a>
+        </div>
+        <div class="dash-grid">
+          <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director or Creative Lead roles.</p></div>
+          <div class="panel"><span class="t-label">Reach out if…</span><ul class="ticks"><li>You're hiring a creative lead who can think and make</li><li>You have a launch that needs one big idea</li><li>You want creative automation that keeps taste human</li></ul></div>
+          <div class="panel"><span class="t-label">Email and socials</span><ul class="links">${contactList()}</ul></div>
+          <div class="panel"><span class="t-label">Explored</span><p class="explored"><b class="xl" id="exploredPct">0%</b></p><p id="exploredNote">Scroll the whole site to unlock a hidden theme.</p><button type="button" class="btn ghost" id="themeToggle" hidden>Try the Blueprint theme</button></div>
+        </div>
+      </div>
+      <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
+    </footer>`;
 
     bindGalleries(S.more);
     bindFilter();
@@ -248,6 +258,7 @@
     bindMusic();
     startRotor();
     fitName();
+    explored();
     sheetStack();
     heroMotion();
     scrollFx();
@@ -316,6 +327,36 @@
     const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = (100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
     fit(); document.fonts && document.fonts.ready.then(fit);
     if (!fitName.bound) { fitName.bound = true; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (app.querySelector(".r-name")) fitName(); }, 150); }); }
+  }
+
+  /* ---------- Explored %: sections seen (IntersectionObserver), remembered per visitor; 100% unlocks Blueprint ---------- */
+  function setTheme(t) { t ? document.documentElement.setAttribute("data-theme", t) : document.documentElement.removeAttribute("data-theme"); store.set("theme", t || null); }
+  if (store.get("theme")) setTheme(store.get("theme"));
+  let seenIO;
+  function explored() {
+    seenIO && seenIO.disconnect();
+    const pct = document.getElementById("exploredPct"); if (!pct) return;
+    let seen; try { seen = new Set(JSON.parse(store.get("seen") || "[]")); } catch (e) { seen = new Set(); }
+    const sections = [...app.querySelectorAll(".sheet[id], .zoom[id]")].filter((s) => s.offsetParent !== null || getComputedStyle(s).display !== "none");
+    const ids = sections.map((s) => s.id);
+    const btn = document.getElementById("themeToggle"), note = document.getElementById("exploredNote");
+    const render = () => {
+      const n = ids.filter((id) => seen.has(id)).length, v = Math.round((n / ids.length) * 100);
+      pct.textContent = v + "%";
+      const done = v >= 100 || store.get("theme");
+      btn.hidden = !done;
+      note.textContent = done ? "You've seen everything. Here's a reward." : "Scroll the whole site to unlock a hidden theme.";
+      btn.textContent = document.documentElement.getAttribute("data-theme") === "blueprint" ? "Back to the original theme" : "Try the Blueprint theme";
+    };
+    // Seen = a quarter of the section, or 40% of the screen filled by it (tall sections can't show 25% at once)
+    seenIO = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting && e.intersectionRect.height >= Math.min(e.boundingClientRect.height * 0.25, innerHeight * 0.4)) {
+        if (!seen.has(e.target.id)) { seen.add(e.target.id); store.set("seen", JSON.stringify([...seen])); render(); }
+      }
+    }), { threshold: [0, 0.02, 0.05, 0.1, 0.15, 0.25, 0.5] });
+    sections.forEach((s) => seenIO.observe(s));
+    btn.onclick = () => { setTheme(document.documentElement.getAttribute("data-theme") === "blueprint" ? null : "blueprint"); render(); };
+    render();
   }
 
   /* Hero: name + line rise from their masks after the loader; name drifts at 0.85x on scroll */
