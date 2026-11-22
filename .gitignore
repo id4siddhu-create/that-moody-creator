@@ -1,0 +1,7 @@
+﻿# private notes: never commit or deploy
+HANDOFF.md
+WORK-INVENTORY.md
+.env*
+.vercel/
+assets/me/portrait-photo-cutout.webp
+assets/me/portrait.jpg
