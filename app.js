@@ -15,10 +15,23 @@
   const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture" };
   const series = (c) => c.sheet[0];
 
+  /* Responsive image: AVIF + WebP at 800/1400w with the JPG as fallback, real width/height (no layout shift) */
+  const IMG = window.IMG || {};
+  const variant = (src, w, ext) => src.replace(/\.jpg$/i, `-${w}.${ext}`);
+  function pic(src, alt = "", sizes = "100vw", { eager = false, cls = "" } = {}) {
+    const m = IMG[src];
+    const attrs = `alt="${esc(alt)}"${cls ? ` class="${cls}"` : ""}${m ? ` width="${m[0]}" height="${m[1]}"` : ""} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`;
+    if (!m || !m[2].length) return `<img src="${src}" ${attrs}>`;
+    const set = (ext) => m[2].map((w) => `${variant(src, w, ext)} ${w}w`).join(", ");
+    return `<picture><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><source type="image/webp" srcset="${set("webp")}" sizes="${sizes}"><img src="${src}" ${attrs}></picture>`;
+  }
+  /* Smallest modern variant of an image, for places that need a plain URL (hover preview, story viewer) */
+  const small = (src, w = 800) => { const m = IMG[src]; return m && m[2].includes(w) ? variant(src, w, "webp") : (m && m[2].length ? variant(src, m[2][m[2].length - 1], "webp") : src); };
+
   const isVid = (src) => /\.mp4$/i.test(src);
   const media = (src, alt) => isVid(src)
-    ? `<video src="${src}" poster="${src.replace(/\.mp4$/i, ".jpg")}" controls playsinline preload="none" aria-label="${esc(alt)}"></video>`
-    : `<img src="${src}" alt="${esc(alt)}" loading="lazy">`;
+    ? `<video data-src="${src}" data-poster="${src.replace(/\.mp4$/i, ".jpg")}" controls playsinline preload="none" width="720" height="1280" aria-label="${esc(alt)}"></video>`
+    : pic(src, alt, "(max-width: 640px) 100vw, 50vw");
   const lbAttr = (src, i, group) => (isVid(src) ? "" : ` data-lb="${group}" data-i="${i}"`);
 
   /* ---------- Pace (full / quick) ---------- */
@@ -104,11 +117,11 @@
 
   function row(c) {
     const feat = ["sky-habitat", "elysium", "lt-realty", "ncc-urban-retreat", "edition", "chantero", "constellation", "usquare"].includes(c.slug);
-    return `<a class="row${feat ? " featured" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${c.cover}">
+    return `<a class="row${feat ? " featured" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
       <span class="no">${c.sheet}</span>
       <span class="ttl xl">${esc(c.title)}</span>
       <span class="cl">${esc(c.client)}<br>${esc(c.year)}</span>
-      <img class="rthumb" src="${c.cover}" alt="" loading="lazy">
+      <img class="rthumb" src="${small(c.cover)}" alt="" loading="lazy">
     </a>`;
   }
 
@@ -147,7 +160,7 @@
     ];
     const arch = [["Usquare", "#usquare", img("usquare", 0), img("usquare", 8)], ["Thesis", "#thesis", img("thesis", 1), img("thesis", 3)]];
     const kRow = ([w, target, a, b], i) => `<a class="k-row${i % 2 ? " right" : ""}" href="${target.startsWith("#") ? target : "#allwork"}"${target.startsWith("#") ? "" : ` data-filter="${target}"`}>
-        <span class="k-word xl">${esc(w)}</span><span class="k-thumb"><img src="${a}" alt="" loading="lazy" decoding="async"><img src="${b}" alt="" loading="lazy" decoding="async"></span></a>`;
+        <span class="k-word xl">${esc(w)}</span><span class="k-thumb">${pic(a, "", "132px")}${pic(b, "", "132px")}</span></a>`;
     const logoN = S.brands.length;
 
     app.innerHTML = `
@@ -162,7 +175,7 @@
     </section>
 
     <section class="sheet stick alt who" id="about">
-      ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" decoding="async"></div>` : "", "whoStage")}
+      ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" loading="lazy" decoding="async"></div>` : "", "whoStage")}
       <div class="wrap">
         ${chapter(1, "Practice", "Who's behind the work?",
           "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
@@ -174,7 +187,7 @@
     </section>
 
     <section class="sheet collage full-only" id="collage"><div class="collage-stick">
-      ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5"><img src="${src}" alt="" loading="lazy"></div>`; }).join("")}
+      ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5">${pic(src, "", "22vw")}</div>`; }).join("")}
       <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
     </div></section>
 
@@ -185,7 +198,7 @@
       <div class="kinetic">${arch.map((r, i) => kRow(r, i + 1)).join("")}</div>
     </div></section>
 
-    ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip"><img src="${S.feature.image}" alt="${esc(f.title)}, ${esc(f.client)}" decoding="async"></div>
+    ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip">${pic(S.feature.image, f.title + ", " + f.client, "100vw")}</div>
       <a class="zoom-cap" href="#${f.slug}"><span class="t-label">${esc(f.client)}, ${esc(f.year)}</span><b class="t-display">${esc(f.title)}</b></a></section>` : ""}
 
     <section class="sheet stick r-work" id="work">
@@ -197,7 +210,7 @@
         ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
         ["Quick look at all work", "#allwork"])}
       <div class="cards full-only">${featured.map((c) => `<a class="card" href="#${c.slug}">
-        <img src="${c.cover}" alt="" loading="lazy" decoding="async">
+        ${pic(c.cover, "", "(max-width: 640px) 100vw, 1200px")}
         <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
         <span class="card-cta">View project</span></a>`).join("")}</div>
       <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
@@ -210,14 +223,14 @@
 
     <section class="sheet dark section stories full-only" id="stories"><div class="wrap">
       <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
-      <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}"><i><img src="${c.cover}" alt="" loading="lazy"></i><span>${esc(c.client.split(/ [·×] /)[0])}</span></button>`).join("")}</div>
+      <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}"><i><img src="${small(c.cover)}" alt="" loading="lazy" decoding="async" width="96" height="96"></i><span>${esc(c.client.split(/ [·×] /)[0])}</span></button>`).join("")}</div>
     </div></section>
 
     ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
       ${chapter(3, "Systems", "Creative OS", system.insight,
         ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
         ["See how it works", "#" + system.slug])}
-      <a href="#${system.slug}"><img src="${system.cover}" alt="Creative OS layered editor" loading="lazy" class="os-shot"></a>
+      <a href="#${system.slug}">${pic(system.cover, "Creative OS layered editor", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>
       <p class="os-more"><a class="more" href="#${system.slug}">See how it works</a></p>
     </div></section>` : ""}
 
@@ -252,6 +265,7 @@
     </footer>`;
 
     bindGalleries(S.more);
+    lazyVideos();
     bindFilter();
     bindStories();
     bindRows();
@@ -270,13 +284,13 @@
     const spec = (label, text, cls = "") => (text ? `<div class="spec ${cls}"><h4>${label}</h4><p>${esc(text)}</p></div>` : "");
     const rest = c.images.slice(1);
     app.innerHTML = `
-    <section class="case-top"><div class="wrap">
+    <section class="sheet case-top"><div class="wrap">
       <a class="back" href="#" data-home>All work</a>
       <p class="kicker">${esc(c.client)}, ${esc(c.year)}</p>
-      <h1>${esc(c.title)}</h1>
+      <h1 class="xl">${esc(c.title)}</h1>
       <p class="proj">${esc(c.project)}</p>
       <div class="tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
-      <figure class="case-hero" data-lb="case" data-i="0"><img src="${c.images[0][0]}" alt="${esc(c.images[0][1])}"></figure>
+      <figure class="case-hero" data-lb="case" data-i="0">${pic(c.images[0][0], c.images[0][1], "(max-width: 640px) 100vw, 1200px", { eager: true })}</figure>
       <div class="specs">
         ${spec("The brief", c.brief)}${spec("The insight", c.insight)}
         ${spec("The idea", c.idea, "big")}
@@ -284,10 +298,16 @@
         ${spec("Result", c.result, "result")}
       </div>
       <div class="gallery">${rest.map(([src, cap], k) => `<figure${lbAttr(src, k + 1, "case")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
-      <a class="next-case" href="#${next.slug}"><span>Next</span><strong>${esc(next.title)}</strong><span class="more">See the work</span></a>
+      <a class="next-case" href="#${next.slug}"><span>Next</span><strong class="xl">${esc(next.title)}</strong><span class="more">See the work</span></a>
       <div class="case-end"></div>
     </div></section>`;
     bindGalleries(c.images);
+    // Title lines rise from their masks once the wipe has lifted
+    if (!reduced && Motion.gsap && window.SplitText) {
+      const h1 = app.querySelector(".case-top h1");
+      const split = SplitText.create(h1, { type: "lines", mask: "lines" });
+      gsap.from(split.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .08, delay: wiping ? .75 : .1 });
+    }
   }
 
   /* ---------- Filter (segmented control) ---------- */
@@ -327,6 +347,13 @@
     const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = (100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
     fit(); document.fonts && document.fonts.ready.then(fit);
     if (!fitName.bound) { fitName.bound = true; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (app.querySelector(".r-name")) fitName(); }, 150); }); }
+  }
+
+  /* Videos get their poster and source only when they come near the screen */
+  function lazyVideos() {
+    const vids = app.querySelectorAll("video[data-src]");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; v.poster = v.dataset.poster; v.src = v.dataset.src; v.removeAttribute("data-src"); io.unobserve(v); }), { rootMargin: "600px 0px" });
+    vids.forEach((v) => io.observe(v));
   }
 
   /* ---------- Explored %: sections seen (IntersectionObserver), remembered per visitor; 100% unlocks Blueprint ---------- */
@@ -484,7 +511,7 @@
     if (n < 0) n = 0;
     if (n >= sCase.images.length) { const k = sList.indexOf(sCase); return k < sList.length - 1 ? storyOpen(sList[k + 1]) : storyClose(); }
     sI = n;
-    stImg.src = sCase.images[n][0]; stImg.alt = sCase.images[n][1]; stCap.textContent = sCase.images[n][1];
+    stImg.src = small(sCase.images[n][0], 1400); stImg.alt = sCase.images[n][1]; stCap.textContent = sCase.images[n][1];
     stImg.style.animation = "none"; void stImg.offsetWidth; stImg.style.animation = "";
     [...stBars.children].forEach((b, i) => { b.className = i < n ? "done" : i === n ? "" : ""; });
     void stBars.offsetWidth; stBars.children[n].className = "run";
@@ -521,7 +548,7 @@
   function show(n, step = 1) {
     lbI = (n + lbList.length) % lbList.length;
     for (let g = 0; g < lbList.length && isVid(lbList[lbI][0]); g++) lbI = (lbI + step + lbList.length) % lbList.length;
-    lbImg.src = lbList[lbI][0]; lbImg.alt = lbList[lbI][1]; lbCap.textContent = lbList[lbI][1];
+    lbImg.src = small(lbList[lbI][0], 1400); lbImg.alt = lbList[lbI][1]; lbCap.textContent = lbList[lbI][1];
   }
   function bindGalleries(list) {
     app.querySelectorAll("[data-lb]").forEach((el) => el.addEventListener("click", () => { lbList = list; show(+el.dataset.i); if (lb.hidden) Motion.lockScroll(true); lb.hidden = false; lb.querySelector(".lb-close").focus(); }));
@@ -565,8 +592,23 @@
     else if (id) Motion.scrollTo(document.getElementById(id));
     else Motion.scrollTo(0);
   });
-  window.addEventListener("hashchange", () => route());
-  window.addEventListener("popstate", () => route());
+  /* Page transition: a black sheet rises (900ms, radius 28→0), the page swaps behind it, then it lifts and the title lines rise */
+  const curtain = Object.assign(document.createElement("div"), { className: "wipe" });
+  document.body.appendChild(curtain);
+  let lastHash = location.hash, wiping = false;
+  function navigate() {
+    if (location.hash === lastHash) return; lastHash = location.hash;
+    const isCase = S.cases.some((c) => "#" + c.slug === location.hash);
+    if (reduced || !Motion.gsap || wiping || !(isCase || app.querySelector(".case-top"))) return route();
+    wiping = true;
+    gsap.timeline({ onComplete: () => { wiping = false; } })
+      .fromTo(curtain, { yPercent: 100, borderTopLeftRadius: 28, borderTopRightRadius: 28, visibility: "visible" }, { yPercent: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: .9, ease: "expo.inOut" })
+      .add(() => route())
+      .to(curtain, { yPercent: -100, duration: .7, ease: "expo.inOut", delay: .05 })
+      .set(curtain, { visibility: "hidden" });
+  }
+  window.addEventListener("hashchange", navigate);
+  window.addEventListener("popstate", navigate);
 
   if (!location.hash && !store.get("introSeen")) openIntro();
   route();

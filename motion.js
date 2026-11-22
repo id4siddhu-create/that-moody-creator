@@ -2,6 +2,8 @@
    Loaded (deferred) before app.js. With reduced motion: no Lenis, no scrubs; callers get final states. */
 (function () {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The site manages scroll itself; restoring an old position would also lazy-load images far down the page
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger, ...(window.SplitText ? [SplitText] : []));
 
