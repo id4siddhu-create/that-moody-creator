@@ -36,7 +36,7 @@
     addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px, ${y}px)`; }, { passive: true });
     (function loop() { rx += (x - rx) * 0.16; ry += (y - ry) * 0.16; ring.style.transform = `translate(${rx}px, ${ry}px)`; requestAnimationFrame(loop); })();
     document.addEventListener("mouseover", (e) => {
-      const row = e.target.closest(".row, .stack a, .ring, .next-case"), link = e.target.closest("a, button, [data-lb]");
+      const row = e.target.closest(".row, .card, .k-row, .ring, .next-case"), link = e.target.closest("a, button, [data-lb]");
       ring.classList.toggle("view", !!row); ring.classList.toggle("link", !row && !!link);
       ring.querySelector("span").textContent = row ? (row.classList.contains("ring") ? "Play" : "View") : "";
     });

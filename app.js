@@ -103,7 +103,8 @@
   }
 
   function row(c) {
-    return `<a class="row" href="#${c.slug}" data-series="${series(c)}" data-peek="${c.cover}">
+    const feat = ["sky-habitat", "elysium", "lt-realty", "ncc-urban-retreat", "edition", "chantero", "constellation", "usquare"].includes(c.slug);
+    return `<a class="row${feat ? " featured" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${c.cover}">
       <span class="no">${c.sheet}</span>
       <span class="ttl xl">${esc(c.title)}</span>
       <span class="cl">${esc(c.client)}<br>${esc(c.year)}</span>
@@ -132,6 +133,9 @@
 
     const name = [...p.name.toUpperCase()].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
     const cutout = p.photo && /\.(webp|png)$/i.test(p.photo);
+    // Hero projects shown as stacked cards in Full; the rest live in the index rows
+    const FEATURED = ["sky-habitat", "elysium", "lt-realty", "ncc-urban-retreat", "edition", "chantero", "constellation", "usquare"];
+    const featured = FEATURED.map((s) => S.cases.find((c) => c.slug === s)).filter(Boolean);
     // Kinetic index: word, filter series (or case slug), two images for the hover loop
     const img = (slug, k) => { const c = S.cases.find((x) => x.slug === slug); return c && c.images[k] ? c.images[k][0] : ""; };
     const kin = [
@@ -192,7 +196,11 @@
         `${work.length} projects across launches, identities, brands and buildings. Every idea and strategy here is mine.`,
         ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
         ["Quick look at all work", "#allwork"])}
-      <div class="r-head" id="allwork"><h3 class="t-display">All work</h3><p>Open any project for the brief, the idea and the work.</p></div>
+      <div class="cards full-only">${featured.map((c) => `<a class="card" href="#${c.slug}">
+        <img src="${c.cover}" alt="" loading="lazy" decoding="async">
+        <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
+        <span class="card-cta">View project</span></a>`).join("")}</div>
+      <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
       <div class="seg" role="group" aria-label="Filter work">
         <button type="button" data-f="all" aria-pressed="true">All</button>
         ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
@@ -414,6 +422,12 @@
         .fromTo(zoom.querySelector(".zoom-clip img"), { scale: 1.15 }, { scale: 1, ease: "none" }, 0)
         .fromTo(zoom.querySelector(".zoom-cap"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, ease: "none" }, .6);
     }
+    // Project cards: sticky; each arriving card pushes the previous one down to .95
+    const cards = [...app.querySelectorAll(".card")];
+    cards.forEach((card, i) => {
+      const next = cards[i + 1]; if (!next) return;
+      gsap.fromTo(card, { scale: 1 }, { scale: .95, ease: "none", immediateRender: false, scrollTrigger: { trigger: next, start: "top bottom", end: "top 76px", scrub: true } });
+    });
     // Chapter statements reveal word by word, scrubbed
     app.querySelectorAll(".statement").forEach((st) => {
       gsap.fromTo(st.querySelectorAll(".w"), { opacity: .15 }, { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: st, start: "top 85%", end: "bottom 45%", scrub: true } });
