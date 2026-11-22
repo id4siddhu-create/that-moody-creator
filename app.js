@@ -264,10 +264,14 @@
       </div>
       <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
     </footer>`;
-    window.__homeHTML = html; // read by the build's prerender step
-    // First paint comes from the prerendered HTML in index.html; only re-render if it isn't there
-    if (app.dataset.prerendered === "home") { delete app.dataset.prerendered; const hl = document.getElementById("hello"); if (hl) hl.innerHTML = hello(); }
-    else app.innerHTML = html;
+    window.__homeHTML = html; // read by the prerender step
+    // First paint comes from the prerendered HTML in index.html. Reuse it only if its fingerprint matches what
+    // content.js produces now; a stale prerender (content changed, prerender not re-run) is replaced.
+    const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+    window.__homeHash = hash(html);
+    if (app.dataset.prerendered === "home" && app.dataset.hash === window.__homeHash) {
+      delete app.dataset.prerendered; const hl = document.getElementById("hello"); if (hl) hl.innerHTML = hello();
+    } else { delete app.dataset.prerendered; app.innerHTML = html; }
 
     bindGalleries(S.more);
     lazyVideos();

@@ -1,0 +1,6 @@
+# Never deploy notes, docs or private backups (Vercel serves the repo root as the website)
+*.md
+.gitignore
+.vercelignore
+assets/me/portrait.jpg
+assets/me/portrait-photo-cutout.webp
