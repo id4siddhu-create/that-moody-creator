@@ -95,7 +95,7 @@
   function musicSection() {
     const list = (S.music || []).filter(([, url]) => url && /(music\.)?youtube\.com/.test(url) && ytList(url));
     if (!list.length) return "";
-    return `<section class="section r-dark full-only" id="music"><div class="wrap">
+    return `<section class="sheet dark section full-only" id="music"><div class="wrap">
       <div class="r-head light"><h2 class="xl">On repeat</h2><p>What's playing while I work. Pick a mood.</p></div>
       <div class="moods">${list.map(([m, url], i) => `<button type="button" data-mood="${esc(url)}" aria-pressed="${i === 0}">${esc(m)}</button>`).join("")}</div>
       <div class="player" id="player"><button type="button" class="btn" data-play>Play “${esc(list[0][0])}”</button><a class="more" id="ytOpen" href="${esc(list[0][1])}" target="_blank" rel="noopener">Open in YouTube Music</a></div>
@@ -116,15 +116,17 @@
     const logoN = S.brands.length;
 
     app.innerHTML = `
-    <section class="r-hero"><div class="wrap">
-      <p class="hello" id="hello">${hello()}</p>
-      <h1 class="r-name xl" aria-label="${esc(p.name)}">${name}</h1>
-      <p class="r-line">Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span></p>
-      <div class="r-cols">${h.columns.map(([t, d]) => `<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
-      <div class="r-foot"><p>${esc(h.line)}</p><span class="badge">${esc(p.available)}</span></div>
-    </div></section>
+    <section class="sheet stick r-hero" id="hero">
+      <div class="wrap"><p class="hello" id="hello">${hello()}</p></div>
+      <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
+      <div class="wrap">
+        <p class="r-line"><span class="mask"><span class="line-in">Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span></span></span></p>
+        <div class="r-cols">${h.columns.map(([t, d]) => `<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
+        <div class="r-foot"><p>${esc(h.line)}</p><span class="badge">${esc(p.available)}</span></div>
+      </div>
+    </section>
 
-    <section class="who" id="about"><div class="wrap">
+    <section class="sheet stick alt who" id="about"><div class="wrap">
       <div class="who-stage" id="whoStage">
         <span class="w1 xl" aria-hidden="true">Who</span>
         ${p.photo ? `<div class="portrait${cutout ? " cut" : ""}" id="portrait"><img src="${p.photo}" alt="${esc(p.name)}"></div>` : ""}
@@ -141,17 +143,17 @@
       </div>
     </div></section>
 
-    <section class="collage full-only" id="collage"><div class="collage-stick">
+    <section class="sheet collage full-only" id="collage"><div class="collage-stick">
       ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5"><img src="${src}" alt="" loading="lazy"></div>`; }).join("")}
       <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
     </div></section>
 
-    <section class="section r-dark full-only"><div class="wrap">
+    <section class="sheet stick dark section full-only" id="make"><div class="wrap">
       <div class="r-head light"><h2 class="xl">What I make</h2><p>Five kinds of work, one way of thinking.</p></div>
       <div class="stack">${stack.map(([c, w]) => `<a href="#${c.slug}"><img src="${c.cover}" alt="" loading="lazy"><span class="xl">${esc(w)}</span></a>`).join("")}</div>
     </div></section>
 
-    <section class="section r-work" id="work"><div class="wrap">
+    <section class="sheet stick section r-work" id="work"><div class="wrap">
       <div class="r-head"><h2 class="xl">Work</h2><p>${work.length} projects. Hover to preview, click to open.</p></div>
       <div class="seg" role="group" aria-label="Filter work">
         <button type="button" data-f="all" aria-pressed="true">All</button>
@@ -160,18 +162,18 @@
       <div class="rows">${work.map(row).join("")}</div>
     </div></section>
 
-    <section class="section r-dark stories full-only" id="stories"><div class="wrap">
+    <section class="sheet dark section stories full-only" id="stories"><div class="wrap">
       <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
       <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}"><i><img src="${c.cover}" alt="" loading="lazy"></i><span>${esc(c.client.split(/ [·×] /)[0])}</span></button>`).join("")}</div>
     </div></section>
 
-    ${system ? `<section class="section"><div class="wrap">
+    ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
       <div class="r-head"><h2 class="xl">${esc(system.title)}</h2><p>${esc(system.insight)}</p></div>
       <a href="#${system.slug}"><img src="${system.cover}" alt="Creative OS layered editor" loading="lazy" class="os-shot"></a>
       <p class="os-more"><a class="more" href="#${system.slug}">See how it works</a></p>
     </div></section>` : ""}
 
-    <section class="section sheet-light"><div class="wrap">
+    <section class="sheet section" id="brands"><div class="wrap">
       <div class="bignum"><b class="xl">${logoN}+</b><p>Brands I've designed for, from India's biggest developers to D2C labels and my own architecture practice.</p></div>
       <div class="logos">${(S.logos || []).map(([n, src]) => `<div class="logo"><img src="${src}" alt="${esc(n)}" loading="lazy"${/l&t|stihl/i.test(n) ? ' class="keep"' : ""}></div>`).join("")}</div>
       <p class="also">Also: ${S.brands.filter((b) => !(S.logos || []).some(([n]) => b.toLowerCase().includes(n.toLowerCase().split(" ")[0]))).map(esc).join(", ")}.</p>
@@ -179,12 +181,12 @@
 
     ${musicSection()}
 
-    <section class="section"><div class="wrap">
+    <section class="sheet alt section" id="more"><div class="wrap">
       <div class="r-head"><h2 class="xl">More</h2><p>Selected singles.</p></div>
       <div class="wall">${S.more.map(([src, cap], i) => `<figure${lbAttr(src, i, "more")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
     </div></section>
 
-    <footer class="contact" id="contact"><div class="wrap">
+    <footer class="sheet contact" id="contact"><div class="wrap">
       <h2 class="xl">Let's build the next launch.</h2>
       <p>${esc(p.available)}</p>
       <ul>${contactList()}</ul>
@@ -198,6 +200,8 @@
     bindMusic();
     startRotor();
     fitName();
+    sheetStack();
+    heroMotion();
     scrollFx();
   }
 
@@ -251,25 +255,57 @@
   }
 
   /* ---------- Name fills the exact width of the page ---------- */
+  /* Full-bleed: font-size = containerWidth / textWidthAt100px * 100 (measured once, recomputed on debounced resize) */
   function fitName() {
     const el = app.querySelector(".r-name"); if (!el) return;
-    const fit = () => { el.style.fontSize = "100px"; const w = el.parentElement.clientWidth - parseFloat(getComputedStyle(el.parentElement).paddingLeft) * 2; el.style.fontSize = Math.min(340, 100 * w / el.scrollWidth) + "px"; };
+    const box = el.parentElement;
+    const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = (100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
     fit(); document.fonts && document.fonts.ready.then(fit);
-    if (!fitName.bound) { fitName.bound = true; addEventListener("resize", () => { const n = app.querySelector(".r-name"); if (n) fitName(); }); }
+    if (!fitName.bound) { fitName.bound = true; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (app.querySelector(".r-name")) fitName(); }, 150); }); }
   }
 
-  /* ---------- Rotating word ---------- */
-  let rotorTimer;
+  /* Hero: name + line rise from their masks after the loader; name drifts at 0.85x on scroll */
+  function heroMotion() {
+    const hero = document.getElementById("hero"); if (!hero || reduced || !Motion.gsap) return;
+    const delay = document.querySelector(".loader") ? 1.1 : 0.1;
+    gsap.from(hero.querySelector(".name-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay });
+    gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
+    gsap.to(hero.querySelector(".r-name"), { yPercent: 15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+  }
+
+  /* ---------- Rotating word: crossfade + 12px rise every 2.4s, paused while the hero is off screen ---------- */
+  let rotorTimer, rotorIO;
   function startRotor() {
-    clearInterval(rotorTimer);
+    clearInterval(rotorTimer); rotorIO && rotorIO.disconnect();
     const el = document.getElementById("rotor"), words = S.hero.rotor || [];
     if (!el || reduced || words.length < 2) return;
     let n = 0;
-    rotorTimer = setInterval(() => {
+    const tick = () => {
       if (!document.body.contains(el)) return clearInterval(rotorTimer);
-      n = (n + 1) % words.length; el.textContent = words[n];
-      el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
-    }, 2200);
+      n = (n + 1) % words.length;
+      el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 200, easing: "ease-in" }).onfinish = () => {
+        el.textContent = words[n];
+        el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
+      };
+    };
+    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 2400); });
+    rotorIO.observe(el);
+  }
+
+  /* ---------- Sheet stack: sticky sheets; the one being covered scales to .94 and dims over the last 30% ---------- */
+  function sheetStack() {
+    const sheets = [...app.querySelectorAll(".sheet")];
+    const place = () => sheets.forEach((s) => { if (s.classList.contains("stick")) s.style.top = Math.min(0, innerHeight - s.offsetHeight) + "px"; });
+    place();
+    if (!sheetStack.bound) { sheetStack.bound = true; addEventListener("resize", () => sheetStack.place && sheetStack.place()); }
+    sheetStack.place = place;
+    if (reduced || !Motion.gsap || matchMedia("(max-width: 640px)").matches) return;
+    sheets.forEach((s, i) => {
+      const next = sheets[i + 1];
+      if (!next || !s.classList.contains("stick")) return;
+      gsap.fromTo(s, { scale: 1, "--dim": 0 }, { scale: .94, "--dim": .4, ease: "none", immediateRender: false,
+        scrollTrigger: { trigger: next, start: "top bottom", end: () => "top " + Math.max(0, innerHeight * 0.3) + "px", scrub: true, invalidateOnRefresh: true } });
+    });
   }
 
   /* ---------- Music (YouTube Music playlist, loaded on demand) ---------- */
