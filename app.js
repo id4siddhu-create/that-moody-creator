@@ -96,9 +96,9 @@
     const list = (S.music || []).filter(([, url]) => url && /(music\.)?youtube\.com/.test(url) && ytList(url));
     if (!list.length) return "";
     return `<section class="section r-dark full-only" id="music"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">On repeat</h2><p style="color:#a1a1a6">What's playing while I work. Pick a mood.</p></div>
+      <div class="r-head light"><h2 class="xl">On repeat</h2><p>What's playing while I work. Pick a mood.</p></div>
       <div class="moods">${list.map(([m, url], i) => `<button type="button" data-mood="${esc(url)}" aria-pressed="${i === 0}">${esc(m)}</button>`).join("")}</div>
-      <div class="player" id="player"><button type="button" class="btn" data-play>Play “${esc(list[0][0])}”</button><a class="more" style="color:#2997ff;margin-left:16px" id="ytOpen" href="${esc(list[0][1])}" target="_blank" rel="noopener">Open in YouTube Music</a></div>
+      <div class="player" id="player"><button type="button" class="btn" data-play>Play “${esc(list[0][0])}”</button><a class="more" id="ytOpen" href="${esc(list[0][1])}" target="_blank" rel="noopener">Open in YouTube Music</a></div>
     </div></section>`;
   }
 
@@ -117,7 +117,7 @@
 
     app.innerHTML = `
     <section class="r-hero"><div class="wrap">
-      <p class="hello" id="hello" style="text-align:left">${hello()}</p>
+      <p class="hello" id="hello">${hello()}</p>
       <h1 class="r-name xl" aria-label="${esc(p.name)}">${name}</h1>
       <p class="r-line">Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span></p>
       <div class="r-cols">${h.columns.map(([t, d]) => `<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
@@ -146,8 +146,8 @@
       <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
     </div></section>
 
-    <section class="section r-dark full-only" style="margin-top:10px"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">What I make</h2><p style="color:#a1a1a6">Five kinds of work, one way of thinking.</p></div>
+    <section class="section r-dark full-only"><div class="wrap">
+      <div class="r-head light"><h2 class="xl">What I make</h2><p>Five kinds of work, one way of thinking.</p></div>
       <div class="stack">${stack.map(([c, w]) => `<a href="#${c.slug}"><img src="${c.cover}" alt="" loading="lazy"><span class="xl">${esc(w)}</span></a>`).join("")}</div>
     </div></section>
 
@@ -161,17 +161,17 @@
     </div></section>
 
     <section class="section r-dark stories full-only" id="stories"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">Stories</h2><p style="color:#a1a1a6">Every campaign, told in a few taps.</p></div>
+      <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
       <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}"><i><img src="${c.cover}" alt="" loading="lazy"></i><span>${esc(c.client.split(/ [·×] /)[0])}</span></button>`).join("")}</div>
     </div></section>
 
     ${system ? `<section class="section"><div class="wrap">
       <div class="r-head"><h2 class="xl">${esc(system.title)}</h2><p>${esc(system.insight)}</p></div>
-      <a href="#${system.slug}"><img src="${system.cover}" alt="Creative OS layered editor" loading="lazy" style="border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.15)"></a>
-      <p style="margin-top:18px"><a class="more" href="#${system.slug}">See how it works</a></p>
+      <a href="#${system.slug}"><img src="${system.cover}" alt="Creative OS layered editor" loading="lazy" class="os-shot"></a>
+      <p class="os-more"><a class="more" href="#${system.slug}">See how it works</a></p>
     </div></section>` : ""}
 
-    <section class="section mist" style="border-radius:24px;margin:0 10px"><div class="wrap">
+    <section class="section sheet-light"><div class="wrap">
       <div class="bignum"><b class="xl">${logoN}+</b><p>Brands I've designed for, from India's biggest developers to D2C labels and my own architecture practice.</p></div>
       <div class="logos">${(S.logos || []).map(([n, src]) => `<div class="logo"><img src="${src}" alt="${esc(n)}" loading="lazy"${/l&t|stihl/i.test(n) ? ' class="keep"' : ""}></div>`).join("")}</div>
       <p class="also">Also: ${S.brands.filter((b) => !(S.logos || []).some(([n]) => b.toLowerCase().includes(n.toLowerCase().split(" ")[0]))).map(esc).join(", ")}.</p>
@@ -185,7 +185,7 @@
     </div></section>
 
     <footer class="contact" id="contact"><div class="wrap">
-      <h2 class="xl" style="font-size:clamp(72px,14vw,210px);letter-spacing:-.01em">Let's build the next launch.</h2>
+      <h2 class="xl">Let's build the next launch.</h2>
       <p>${esc(p.available)}</p>
       <ul>${contactList()}</ul>
       <p class="foot">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
@@ -278,7 +278,7 @@
     const player = sec.querySelector("#player");
     let url = sec.querySelector("[data-mood]").dataset.mood, live = false;
     const embed = (u) => `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(ytList(u))}&autoplay=1&rel=0`;
-    const load = () => { live = true; player.innerHTML = `<div style="width:100%;max-width:820px;aspect-ratio:16/9"><iframe title="YouTube Music playlist" src="${embed(url)}" width="100%" height="100%" frameborder="0" style="border-radius:16px" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="more" style="color:#2997ff;margin-top:14px;display:inline-block" href="${esc(url)}" target="_blank" rel="noopener">Open in YouTube Music</a>`; };
+    const load = () => { live = true; player.innerHTML = `<div class="yt-frame"><iframe title="YouTube Music playlist" src="${embed(url)}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="more" href="${esc(url)}" target="_blank" rel="noopener">Open in YouTube Music</a>`; };
     sec.addEventListener("click", (e) => {
       const m = e.target.closest("[data-mood]");
       if (m) {
