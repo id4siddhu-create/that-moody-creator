@@ -106,13 +106,18 @@ p { margin: 0 0 16px; max-width: 62ch; }
 
 /* ---------- Nav ---------- */
 .nav { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-radius: var(--radius) var(--radius) 0 0; }
-.nav-in { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); height: 52px; display: flex; align-items: center; gap: 24px; font: 500 12px/1 var(--f-body); letter-spacing: .02em; }
+.nav-in { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); height: 52px; display: flex; align-items: center; gap: 24px; font: 500 13px/1 var(--f-body); letter-spacing: .01em; }
 .mark { font: 600 15px/1 var(--f-display); letter-spacing: -.01em; margin-right: auto; white-space: nowrap; }
 .nav nav { display: flex; gap: 4px; }
 .nav nav a { padding: 16px 10px; opacity: .85; }
 .nav nav a:hover { opacity: 1; color: var(--accent); }
 .pace-toggle { min-height: 32px; border: 0; background: var(--panel-2); border-radius: 980px; padding: 0 12px; font: inherit; cursor: pointer; white-space: nowrap; }
 .pace-toggle[aria-pressed="true"] { background: var(--ink); color: var(--panel-2); }
+/* Skip link: off-screen until a keyboard user tabs to it */
+.skip-link { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 12px 18px; border-radius: 980px; background: var(--ink); color: var(--panel-2); font: 500 14px/1 var(--f-body); transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+/* Sections focused by a jump or the skip link don't draw a ring around the whole sheet */
+[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Intro ---------- */
 .intro { position: fixed; inset: 0; z-index: 80; background: var(--panel-2); display: grid; place-items: center; padding: var(--pad); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
@@ -167,7 +172,7 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* ---------- Split title (WHO / AM I?, SELECTED / WORK, LET'S / TALK) ---------- */
 .split-stage { position: relative; min-height: 100svh; display: grid; align-content: center; padding: 48px var(--pad); overflow: hidden; }
 .split-title { margin: 0; }
-.split-title span { display: block; font-size: clamp(110px, 23vw, 360px); will-change: transform; }
+.split-title span { display: block; font-size: clamp(64px, 23vw, 360px); will-change: transform; }
 .st-a { position: relative; z-index: 0; color: var(--ink); }
 .st-b { position: relative; z-index: 2; text-align: right; color: var(--accent); }
 .dark .st-a { color: var(--on-dark); }

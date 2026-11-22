@@ -175,10 +175,29 @@
       </div>
     </section>
 
+    <section class="sheet stick r-work" id="work">
+      ${splitTitle("Selected", "Work", "", "workStage")}
+      <div class="wrap">
+      <div class="cards full-only">${featured.map((c) => `<a class="card" href="#${c.slug}">
+        ${pic(c.cover, "", "(max-width: 640px) 100vw, 1200px")}
+        <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
+        <span class="card-cta">View project</span></a>`).join("")}</div>
+      ${chapter(1, "Work", "Projects I've led",
+        `${work.length} projects across launches, identities, brands and buildings. Every idea and strategy here is mine.`,
+        ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
+        ["Quick look at all work", "#allwork"])}
+      <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
+      <div class="seg" role="group" aria-label="Filter work">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
+      </div>
+      <div class="rows">${work.map(row).join("")}</div>
+    </div></section>
+
     <section class="sheet stick alt who" id="about">
       ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" loading="lazy" decoding="async"></div>` : "", "whoStage")}
       <div class="wrap">
-        ${chapter(1, "Practice", "Who's behind the work?",
+        ${chapter(2, "Practice", "Who's behind the work?",
           "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
           [S.about.paragraphs[0], S.about.paragraphs[1]],
           ["See the architecture", "#usquare"])}
@@ -201,26 +220,6 @@
 
     ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip">${pic(S.feature.image, f.title + ", " + f.client, "100vw")}</div>
       <a class="zoom-cap" href="#${f.slug}"><span class="t-label">${esc(f.client)}, ${esc(f.year)}</span><b class="t-display">${esc(f.title)}</b></a></section>` : ""}
-
-    <section class="sheet stick r-work" id="work">
-      <p class="handoff wrap t-display">Enough about me. Let's talk about the work.</p>
-      ${splitTitle("Selected", "Work", "", "workStage")}
-      <div class="wrap">
-      ${chapter(2, "Work", "Projects I've led",
-        `${work.length} projects across launches, identities, brands and buildings. Every idea and strategy here is mine.`,
-        ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
-        ["Quick look at all work", "#allwork"])}
-      <div class="cards full-only">${featured.map((c) => `<a class="card" href="#${c.slug}">
-        ${pic(c.cover, "", "(max-width: 640px) 100vw, 1200px")}
-        <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
-        <span class="card-cta">View project</span></a>`).join("")}</div>
-      <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
-      <div class="seg" role="group" aria-label="Filter work">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
-      </div>
-      <div class="rows">${work.map(row).join("")}</div>
-    </div></section>
 
     <section class="sheet dark section stories full-only" id="stories"><div class="wrap">
       <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
@@ -294,7 +293,7 @@
     const rest = c.images.slice(1);
     app.innerHTML = `
     <section class="sheet case-top"><div class="wrap">
-      <a class="back" href="#" data-home>All work</a>
+      <a class="back" href="./" data-home>All work</a>
       <p class="kicker">${esc(c.client)}, ${esc(c.year)}</p>
       <h1 class="xl">${esc(c.title)}</h1>
       <p class="proj">${esc(c.project)}</p>
@@ -515,6 +514,16 @@
   }
 
   /* ---------- Story viewer ---------- */
+  // Dialog focus: remember what opened a viewer, keep Tab inside it while open, hand focus back on close
+  let opener = null;
+  const refocus = () => { if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); opener = null; };
+  const trapTab = (box, e) => {
+    const f = [...box.querySelectorAll("a[href], button:not([disabled])")].filter((x) => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  };
   const st = document.getElementById("story"), stImg = st.querySelector(".story-img"), stBars = st.querySelector(".story-bars"), stCap = st.querySelector(".story-cap");
   let sCase = null, sI = 0, sTimer = 0, sList = [];
   const DUR = 4500;
@@ -537,11 +546,12 @@
     st.querySelector(".story-open").href = "#" + c.slug;
     stBars.innerHTML = c.images.map(() => "<span><i></i></span>").join("");
     stBars.style.setProperty("--dur", DUR + "ms");
-    if (st.hidden) Motion.lockScroll(true);
+    if (st.hidden) { Motion.lockScroll(true); opener = document.activeElement; }
     st.hidden = false;
+    st.querySelector(".story-close").focus();
     storyShow(0);
   }
-  function storyClose() { clearTimeout(sTimer); if (!st.hidden) { st.hidden = true; Motion.lockScroll(false); } }
+  function storyClose() { clearTimeout(sTimer); if (!st.hidden) { st.hidden = true; Motion.lockScroll(false); refocus(); } }
   function bindStories() {
     sList = work.filter((c) => c.images.length >= 4);
     app.querySelectorAll("[data-story]").forEach((b) => b.addEventListener("click", () => storyOpen(S.cases.find((c) => c.slug === b.dataset.story))));
@@ -563,16 +573,23 @@
     lbImg.src = small(lbList[lbI][0], 1400); lbImg.alt = lbList[lbI][1]; lbCap.textContent = lbList[lbI][1];
   }
   function bindGalleries(list) {
-    app.querySelectorAll("[data-lb]").forEach((el) => el.addEventListener("click", () => { lbList = list; show(+el.dataset.i); if (lb.hidden) Motion.lockScroll(true); lb.hidden = false; lb.querySelector(".lb-close").focus(); }));
+    // Gallery images open with Enter or Space too, and announce themselves as buttons
+    app.querySelectorAll("[data-lb]").forEach((el) => {
+      el.tabIndex = 0; el.setAttribute("role", "button");
+      el.setAttribute("aria-label", "Enlarge image: " + (list[+el.dataset.i]?.[1] || "project image"));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); } });
+    });
+    app.querySelectorAll("[data-lb]").forEach((el) => el.addEventListener("click", () => { lbList = list; show(+el.dataset.i); if (lb.hidden) { Motion.lockScroll(true); opener = el; } lb.hidden = false; lb.querySelector(".lb-close").focus(); }));
   }
-  const closeLb = () => { if (!lb.hidden) { lb.hidden = true; Motion.lockScroll(false); } };
+  const closeLb = () => { if (!lb.hidden) { lb.hidden = true; Motion.lockScroll(false); refocus(); } };
   lb.querySelector(".lb-close").addEventListener("click", closeLb);
   lb.querySelector(".lb-prev").addEventListener("click", () => show(lbI - 1, -1));
   lb.querySelector(".lb-next").addEventListener("click", () => show(lbI + 1));
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
   document.addEventListener("keydown", (e) => {
-    if (!st.hidden) { if (e.key === "Escape") storyClose(); if (e.key === "ArrowRight") storyShow(sI + 1); if (e.key === "ArrowLeft") storyShow(sI - 1); return; }
+    if (!st.hidden) { if (e.key === "Tab") trapTab(st, e); if (e.key === "Escape") storyClose(); if (e.key === "ArrowRight") storyShow(sI + 1); if (e.key === "ArrowLeft") storyShow(sI - 1); return; }
     if (lb.hidden) return;
+    if (e.key === "Tab") trapTab(lb, e);
     if (e.key === "Escape") closeLb();
     if (e.key === "ArrowRight") show(lbI + 1);
     if (e.key === "ArrowLeft") show(lbI - 1, -1);
@@ -582,6 +599,7 @@
   function route(jumpTo) {
     const slug = location.hash.slice(1);
     const c = S.cases.find((x) => x.slug === slug);
+    if (!c && slug && !jumpTo) jumpTo = slug; // shared section links like #contact land on that section
     closeLb(); storyClose(); peek.classList.remove("on");
     Motion.reset();
     if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; }
@@ -596,14 +614,22 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-forget]")) { store.set("vName", null); store.set("vCompany", null); const h = document.getElementById("hello"); if (h) h.innerHTML = ""; return; }
     if (e.target.closest("[data-reintro]")) { openIntro(); return; }
+    if (e.target.closest("[data-skipmain]")) { e.preventDefault(); focusTarget(app); return; }
     const home = e.target.closest("[data-home]"), jump = e.target.closest("[data-jump]");
     if (!home && !jump) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // let new-tab clicks follow the real link
     e.preventDefault();
     const id = jump && jump.dataset.jump;
-    if (location.hash) { history.pushState(null, "", location.pathname); route(id); }
-    else if (id) Motion.scrollTo(document.getElementById(id));
+    if (location.hash) { history.pushState(null, "", location.pathname); lastHash = ""; route(id); }
+    else if (id) { const t = document.getElementById(id); Motion.scrollTo(t); focusTarget(t); }
     else Motion.scrollTo(0);
   });
+  // Keyboard users follow the jump: focus lands on the section, not back at the menu
+  function focusTarget(t) {
+    if (!t) return;
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: t !== app });
+  }
   /* Page transition: a black sheet rises (900ms, radius 28→0), the page swaps behind it, then it lifts and the title lines rise */
   const curtain = Object.assign(document.createElement("div"), { className: "wipe" });
   document.body.appendChild(curtain);
