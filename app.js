@@ -60,6 +60,7 @@
     store.set("introSeen", "1");
     // Unlock immediately so the very first wheel flick scrolls; the fade-out is purely visual
     if (!intro.hidden) Motion.lockScroll(false);
+    document.documentElement.classList.remove("intro-on");
     route();
     if (reduced) { intro.hidden = true; return; }
     intro.classList.add("out");
@@ -163,7 +164,7 @@
         <span class="k-word xl">${esc(w)}</span><span class="k-thumb">${pic(a, "", "132px")}${pic(b, "", "132px")}</span></a>`;
     const logoN = S.brands.length;
 
-    app.innerHTML = `
+    const html = `
     <section class="sheet stick r-hero" id="hero">
       <div class="wrap"><p class="hello" id="hello">${hello()}</p></div>
       <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
@@ -263,6 +264,10 @@
       </div>
       <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
     </footer>`;
+    window.__homeHTML = html; // read by the build's prerender step
+    // First paint comes from the prerendered HTML in index.html; only re-render if it isn't there
+    if (app.dataset.prerendered === "home") { delete app.dataset.prerendered; const hl = document.getElementById("hello"); if (hl) hl.innerHTML = hello(); }
+    else app.innerHTML = html;
 
     bindGalleries(S.more);
     lazyVideos();
@@ -305,7 +310,7 @@
     // Title lines rise from their masks once the wipe has lifted
     if (!reduced && Motion.gsap && window.SplitText) {
       const h1 = app.querySelector(".case-top h1");
-      const split = SplitText.create(h1, { type: "lines", mask: "lines" });
+      const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "none" });
       gsap.from(split.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .08, delay: wiping ? .75 : .1 });
     }
   }
@@ -405,9 +410,10 @@
     const tick = () => {
       if (!document.body.contains(el)) return clearInterval(rotorTimer);
       n = (n + 1) % words.length;
-      el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 200, easing: "ease-in" }).onfinish = () => {
+      // Slides through its line mask (no opacity dip, so contrast never drops)
+      el.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { duration: 260, easing: "cubic-bezier(.78,.01,.32,1)" }).onfinish = () => {
         el.textContent = words[n];
-        el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
+        el.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
       };
     };
     rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 2400); });
@@ -497,8 +503,10 @@
       gsap.fromTo(card, { scale: 1 }, { scale: .95, ease: "none", immediateRender: false, scrollTrigger: { trigger: next, start: "top bottom", end: "top 76px", scrub: true } });
     });
     // Chapter statements reveal word by word, scrubbed
+    // (grey → ink per word, so the text stays readable at every point of the reveal)
     app.querySelectorAll(".statement").forEach((st) => {
-      gsap.fromTo(st.querySelectorAll(".w"), { opacity: .15 }, { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: st, start: "top 85%", end: "bottom 45%", scrub: true } });
+      const ws = [...st.querySelectorAll(".w")];
+      ScrollTrigger.create({ trigger: st, start: "top 85%", end: "bottom 45%", onUpdate: (s) => { const n = Math.round(s.progress * ws.length); ws.forEach((w, i) => w.classList.toggle("on", i < n)); } });
     });
   }
 

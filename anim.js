@@ -43,7 +43,7 @@
     if (G && window.SplitText) {
       app.querySelectorAll(".r-head h2:not(.split-title), .bignum b, .handoff").forEach((h) => {
         if (h.dataset.split) return; h.dataset.split = 1;
-        const s = SplitText.create(h, { type: "lines", mask: "lines" });
+        const s = SplitText.create(h, { type: "lines", mask: "lines", aria: "none" });
         gsap.from(s.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .05, scrollTrigger: { trigger: h, start: "top 85%" } });
       });
     }

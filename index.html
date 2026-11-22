@@ -13,9 +13,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="assets/fonts/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
+<script>/* First-time visitors see the welcome screen from the first paint (JS-off visitors go straight to content) */
+try { if (!localStorage.getItem("introSeen") && !location.hash) document.documentElement.classList.add("intro-on"); } catch (e) {}</script>
 </head>
 <body>
   <!-- First visit: pick your pace, then (optionally) say who you are -->
