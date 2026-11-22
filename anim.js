@@ -25,19 +25,7 @@
     curtain.classList.remove("go"); void curtain.offsetWidth; curtain.classList.add("go");
   });
 
-  /* Smooth scroll (Lenis) — falls back to native scroll if the library can't load */
-  let lenis = null;
-  const s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js";
-  s.onload = () => {
-    if (!window.Lenis) return;
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    const lock = () => { const locked = document.body.style.overflow === "hidden"; locked ? lenis.stop() : lenis.start(); };
-    new MutationObserver(lock).observe(document.body, { attributes: true, attributeFilter: ["style"] });
-  };
-  document.head.appendChild(s);
+  /* Smooth scroll lives in motion.js (one Lenis instance, created before anything locks the page) */
 
   /* Cursor */
   if (fine) {

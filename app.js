@@ -45,13 +45,17 @@
   const stepPace = intro.querySelector('[data-step="pace"]'), stepName = intro.querySelector('[data-step="name"]');
   function closeIntro() {
     store.set("introSeen", "1");
-    if (reduced) { intro.hidden = true; document.body.style.overflow = ""; return route(); }
-    intro.classList.add("out");
-    setTimeout(() => { intro.hidden = true; intro.classList.remove("out"); document.body.style.overflow = ""; }, 600);
+    // Unlock immediately so the very first wheel flick scrolls; the fade-out is purely visual
+    if (!intro.hidden) Motion.lockScroll(false);
     route();
+    if (reduced) { intro.hidden = true; return; }
+    intro.classList.add("out");
+    setTimeout(() => { intro.hidden = true; intro.classList.remove("out"); }, 600);
   }
   function openIntro() {
-    stepPace.hidden = false; stepName.hidden = true; intro.hidden = false; document.body.style.overflow = "hidden";
+    stepPace.hidden = false; stepName.hidden = true;
+    if (intro.hidden) Motion.lockScroll(true);
+    intro.hidden = false;
     stepPace.querySelector("button").focus();
   }
   stepPace.addEventListener("click", (e) => {
@@ -286,25 +290,20 @@
     });
   }
 
-  /* ---------- Scroll-driven effects: feature grow, collage depth, word highlight, portrait ---------- */
-  let fxBound = false;
+  /* ---------- Scroll-driven effects, all on ScrollTrigger (one system, driven by Lenis) ---------- */
   function scrollFx() {
-    const feat = document.getElementById("feature"), col = document.getElementById("collage"), txt = document.getElementById("aboutText"), por = document.getElementById("portrait");
-    const floats = col ? [...col.querySelectorAll(".float")] : [], lines = col ? [...col.querySelectorAll("h2 span")] : [], words = txt ? [...txt.querySelectorAll("span")] : [];
-    function tick() {
-      const vh = innerHeight;
-      if (feat) { const r = feat.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / (r.height - vh) * 1.4)); feat.style.setProperty("--p", p.toFixed(3)); }
-      if (col && !reduced) {
-        const r = col.getBoundingClientRect(), prog = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
-        floats.forEach((el) => { const d = +el.dataset.depth; el.style.transform = `translateY(${(0.5 - prog) * d * 120}vh) rotate(${(prog - .5) * d * 6}deg)`; });
-        lines.forEach((l, i) => l.classList.toggle("on", prog > (i + 0.5) / (lines.length + 1)));
-      } else lines.forEach((l) => l.classList.add("on"));
-      if (txt) { const r = txt.getBoundingClientRect(); const prog = reduced ? 1 : Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35))); const n = Math.round(prog * words.length); words.forEach((w, i) => w.classList.toggle("on", i < n)); }
-      if (por) { const r = por.getBoundingClientRect(); const q = reduced ? 1 : Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.8))); por.style.setProperty("--q", q.toFixed(3)); por.parentElement.style.setProperty("--q", q.toFixed(3)); }
+    const col = document.getElementById("collage"), por = document.getElementById("portrait");
+    const lines = col ? [...col.querySelectorAll("h2 span")] : [];
+    const setQ = (q) => { if (por) { por.style.setProperty("--q", q); por.parentElement.style.setProperty("--q", q); } };
+    if (reduced || !Motion.gsap) { lines.forEach((l) => l.classList.add("on")); setQ(1); return; }
+    if (col) {
+      col.querySelectorAll(".float").forEach((el) => {
+        const d = +el.dataset.depth;
+        gsap.fromTo(el, { yPercent: 60 * d * 5, rotate: -3 * d }, { yPercent: -60 * d * 5, rotate: 3 * d, ease: "none", scrollTrigger: { trigger: col, start: "top top", end: "bottom bottom", scrub: true } });
+      });
+      ScrollTrigger.create({ trigger: col, start: "top top", end: "bottom bottom", onUpdate: (s) => lines.forEach((l, i) => l.classList.toggle("on", s.progress > (i + 0.5) / (lines.length + 1))) });
     }
-    tick();
-    window.__fx = tick;
-    if (!fxBound) { fxBound = true; let ticking = false; addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; window.__fx && window.__fx(); }); } }, { passive: true }); addEventListener("resize", () => window.__fx && window.__fx()); }
+    if (por) ScrollTrigger.create({ trigger: por, start: "top bottom", end: "top 20%", onUpdate: (s) => setQ(s.progress.toFixed(3)) });
   }
 
   /* ---------- Story viewer ---------- */
@@ -330,10 +329,11 @@
     st.querySelector(".story-open").href = "#" + c.slug;
     stBars.innerHTML = c.images.map(() => "<span><i></i></span>").join("");
     stBars.style.setProperty("--dur", DUR + "ms");
-    st.hidden = false; document.body.style.overflow = "hidden";
+    if (st.hidden) Motion.lockScroll(true);
+    st.hidden = false;
     storyShow(0);
   }
-  function storyClose() { clearTimeout(sTimer); st.hidden = true; document.body.style.overflow = ""; }
+  function storyClose() { clearTimeout(sTimer); if (!st.hidden) { st.hidden = true; Motion.lockScroll(false); } }
   function bindStories() {
     sList = work.filter((c) => c.images.length >= 4);
     app.querySelectorAll("[data-story]").forEach((b) => b.addEventListener("click", () => storyOpen(S.cases.find((c) => c.slug === b.dataset.story))));
@@ -355,9 +355,9 @@
     lbImg.src = lbList[lbI][0]; lbImg.alt = lbList[lbI][1]; lbCap.textContent = lbList[lbI][1];
   }
   function bindGalleries(list) {
-    app.querySelectorAll("[data-lb]").forEach((el) => el.addEventListener("click", () => { lbList = list; show(+el.dataset.i); lb.hidden = false; lb.querySelector(".lb-close").focus(); }));
+    app.querySelectorAll("[data-lb]").forEach((el) => el.addEventListener("click", () => { lbList = list; show(+el.dataset.i); if (lb.hidden) Motion.lockScroll(true); lb.hidden = false; lb.querySelector(".lb-close").focus(); }));
   }
-  const closeLb = () => { lb.hidden = true; };
+  const closeLb = () => { if (!lb.hidden) { lb.hidden = true; Motion.lockScroll(false); } };
   lb.querySelector(".lb-close").addEventListener("click", closeLb);
   lb.querySelector(".lb-prev").addEventListener("click", () => show(lbI - 1, -1));
   lb.querySelector(".lb-next").addEventListener("click", () => show(lbI + 1));
@@ -374,13 +374,16 @@
   function route(jumpTo) {
     const slug = location.hash.slice(1);
     const c = S.cases.find((x) => x.slug === slug);
-    closeLb(); storyClose(); window.__fx = null; peek.classList.remove("on");
-    if (c) { caseView(c); window.scrollTo(0, 0); document.title = `${c.title} · ${S.person.name}`; }
-    else {
-      home(); document.title = `${S.person.name} Portfolio`;
+    closeLb(); storyClose(); peek.classList.remove("on");
+    Motion.reset();
+    if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; }
+    else { home(); document.title = `${S.person.name} Portfolio`; Motion.top(); }
+    requestAnimationFrame(() => {
+      Motion.refresh();
       const t = jumpTo && document.getElementById(jumpTo);
-      t ? t.scrollIntoView() : window.scrollTo(0, 0);
-    }
+      if (t) Motion.scrollTo(t, { immediate: true });
+      document.dispatchEvent(new CustomEvent("routed"));
+    });
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-forget]")) { store.set("vName", null); store.set("vCompany", null); const h = document.getElementById("hello"); if (h) h.innerHTML = ""; return; }
@@ -390,8 +393,8 @@
     e.preventDefault();
     const id = jump && jump.dataset.jump;
     if (location.hash) { history.pushState(null, "", location.pathname); route(id); }
-    else if (id) document.getElementById(id)?.scrollIntoView();
-    else window.scrollTo(0, 0);
+    else if (id) Motion.scrollTo(document.getElementById(id));
+    else Motion.scrollTo(0);
   });
   window.addEventListener("hashchange", () => route());
   window.addEventListener("popstate", () => route());
