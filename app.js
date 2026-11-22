@@ -132,8 +132,18 @@
 
     const name = [...p.name.toUpperCase()].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
     const cutout = p.photo && /\.(webp|png)$/i.test(p.photo);
-    const stack = [["sky-habitat", "Launches"], ["bio-valley", "Identities"], ["chantero", "Brands"], ["usquare", "Buildings"], ["creative-os", "Systems"]]
-      .map(([s, w]) => { const c = S.cases.find((x) => x.slug === s); return c ? [c, w] : null; }).filter(Boolean);
+    // Kinetic index: word, filter series (or case slug), two images for the hover loop
+    const img = (slug, k) => { const c = S.cases.find((x) => x.slug === slug); return c && c.images[k] ? c.images[k][0] : ""; };
+    const kin = [
+      ["Launches", "A", img("sky-habitat", 1), img("ncc-urban-retreat", 0)],
+      ["Identities", "B", img("bio-valley", 1), img("kuber", 1)],
+      ["Brands", "C", img("chantero", 1), img("cove-lane", 0)],
+      ["Buildings", "D", img("usquare", 0), img("thesis", 1)],
+      ["Systems", "#creative-os", img("creative-os", 0), img("creative-os", 1)],
+    ];
+    const arch = [["Usquare", "#usquare", img("usquare", 0), img("usquare", 8)], ["Thesis", "#thesis", img("thesis", 1), img("thesis", 3)]];
+    const kRow = ([w, target, a, b], i) => `<a class="k-row${i % 2 ? " right" : ""}" href="${target.startsWith("#") ? target : "#allwork"}"${target.startsWith("#") ? "" : ` data-filter="${target}"`}>
+        <span class="k-word xl">${esc(w)}</span><span class="k-thumb"><img src="${a}" alt="" loading="lazy" decoding="async"><img src="${b}" alt="" loading="lazy" decoding="async"></span></a>`;
     const logoN = S.brands.length;
 
     app.innerHTML = `
@@ -165,9 +175,14 @@
     </div></section>
 
     <section class="sheet stick dark section full-only" id="make"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">What I make</h2><p>Five kinds of work, one way of thinking.</p></div>
-      <div class="stack">${stack.map(([c, w]) => `<a href="#${c.slug}"><img src="${c.cover}" alt="" loading="lazy"><span class="xl">${esc(w)}</span></a>`).join("")}</div>
+      <div class="r-head light"><h2 class="t-display">What I make</h2><p>Five kinds of work, one way of thinking. Pick one to filter the work.</p></div>
+      <div class="kinetic">${kin.map(kRow).join("")}</div>
+      <p class="k-sub t-label">Architecture</p>
+      <div class="kinetic">${arch.map((r, i) => kRow(r, i + 1)).join("")}</div>
     </div></section>
+
+    ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip"><img src="${S.feature.image}" alt="${esc(f.title)}, ${esc(f.client)}" decoding="async"></div>
+      <a class="zoom-cap" href="#${f.slug}"><span class="t-label">${esc(f.client)}, ${esc(f.year)}</span><b class="t-display">${esc(f.title)}</b></a></section>` : ""}
 
     <section class="sheet stick r-work" id="work">
       <p class="handoff wrap t-display">Enough about me. Let's talk about the work.</p>
@@ -259,6 +274,12 @@
   /* ---------- Filter (segmented control) ---------- */
   function bindFilter() {
     const seg = app.querySelector(".seg"); if (!seg) return;
+    // Kinetic rows with a series filter: set the filter, then glide to the list
+    app.querySelectorAll("[data-filter]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      seg.querySelector(`[data-f="${a.dataset.filter}"]`)?.click();
+      Motion.scrollTo(document.getElementById("allwork"));
+    }));
     seg.addEventListener("click", (e) => {
       const b = e.target.closest("[data-f]"); if (!b) return;
       seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -381,6 +402,18 @@
         setQ(1);
       }
     });
+    // Kinetic rows: each word slides in 8% from its own side as the row crosses 80% of the viewport
+    app.querySelectorAll(".k-row").forEach((r) => {
+      gsap.from(r.querySelector(".k-word"), { xPercent: r.classList.contains("right") ? 8 : -8, opacity: 0, duration: .8, ease: "expo.out", scrollTrigger: { trigger: r, start: "top 80%" } });
+    });
+    // Zoom-to-card: pinned full-bleed visual clips down to a rounded card while the image counter-scales
+    const zoom = document.getElementById("zoom");
+    if (zoom) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: zoom, start: "top top", end: "+=120%", pin: true, scrub: true, anticipatePin: 1 } });
+      tl.fromTo(zoom.querySelector(".zoom-clip"), { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: desktop ? "inset(12% 18% 12% 18% round 28px)" : "inset(10% 6% 10% 6% round 20px)", ease: "none" }, 0)
+        .fromTo(zoom.querySelector(".zoom-clip img"), { scale: 1.15 }, { scale: 1, ease: "none" }, 0)
+        .fromTo(zoom.querySelector(".zoom-cap"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, ease: "none" }, .6);
+    }
     // Chapter statements reveal word by word, scrubbed
     app.querySelectorAll(".statement").forEach((st) => {
       gsap.fromTo(st.querySelectorAll(".w"), { opacity: .15 }, { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: st, start: "top 85%", end: "bottom 45%", scrub: true } });
