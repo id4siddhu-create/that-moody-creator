@@ -131,6 +131,27 @@ p { margin: 0 0 16px; max-width: 62ch; }
 .badge { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 980px; background: var(--panel-2); font: 500 12px/1 var(--f-body); letter-spacing: .02em; }
 .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 
+/* ---------- Split title (WHO / AM I?, SELECTED / WORK, LET'S / TALK) ---------- */
+.split-stage { position: relative; min-height: 100svh; display: grid; align-content: center; padding: 48px var(--pad); overflow: hidden; }
+.split-title { margin: 0; }
+.split-title span { display: block; font-size: clamp(110px, 23vw, 360px); will-change: transform; }
+.st-a { position: relative; z-index: 0; color: var(--ink); }
+.st-b { position: relative; z-index: 2; text-align: right; color: var(--accent); }
+.dark .st-a { color: var(--on-dark); }
+.dark .st-b { color: var(--accent-on-dark); }
+.split-stage .portrait { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1; width: min(440px, 34vw); }
+.handoff { padding-top: var(--gap); margin: 0 auto; max-width: none; color: var(--ink-2); }
+
+/* ---------- Chapter ---------- */
+.chapter { padding-block: var(--gap) 64px; }
+.statement { margin: 24px 0 64px; max-width: 26ch; }
+.statement .w { display: inline; }
+.ch-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+.ch-name { display: flex; align-items: center; gap: 16px; }
+.ch-no { display: inline-grid; place-items: center; width: 48px; height: 48px; border: 1px solid currentColor; border-radius: 50%; font: 500 12px/1 var(--f-body); }
+.ch-name b { font: 600 clamp(28px, 3.2vw, 48px)/1.1 var(--f-display); letter-spacing: -.025em; }
+.ch-body .btn { margin-top: 8px; }
+
 /* ---------- Who am I ---------- */
 .who { padding-top: 80px; }
 .who-stage { position: relative; display: grid; place-items: center; min-height: clamp(520px, 64vw, 860px); }
@@ -171,6 +192,8 @@ p { margin: 0 0 16px; max-width: 62ch; }
 
 /* ---------- Work rows (Quick look + index) ---------- */
 .seg { display: flex; margin: 0 0 24px; background: var(--panel-2); border-radius: 980px; padding: 4px; width: max-content; max-width: 100%; overflow-x: auto; }
+.seg { scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
 .seg button { min-height: 36px; border: 0; background: none; padding: 0 18px; border-radius: 980px; cursor: pointer; white-space: nowrap; font: 500 12px/1 var(--f-body); letter-spacing: .02em; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel-2); }
 .rows .row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0 12px; border-top: 1px solid var(--line); }
@@ -333,8 +356,12 @@ p { margin: 0 0 16px; max-width: 62ch; }
   .pace, .fields { grid-template-columns: minmax(0, 1fr); }
   .r-head { flex-direction: column; align-items: start; }
   .r-head p { text-align: left; }
-  .who .note { display: none; }
-  .who-stage { min-height: 132vw; }
+  .split-stage { min-height: auto; padding-block: 96px; }
+  .split-stage .portrait { position: relative; left: auto; top: auto; translate: none; width: 78%; margin: -8% auto; }
+  .split-title { display: contents; }
+  .split-stage { display: flex; flex-direction: column; }
+  .st-a { order: 0; } .split-stage .portrait { order: 1; } .st-b { order: 2; }
+  .ch-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .rows .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; }
   .row .no { grid-row: 1; grid-column: 1; }
   .row .ttl { grid-row: 2; grid-column: 1; }

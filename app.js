@@ -81,6 +81,27 @@
     return rows.join("");
   }
 
+  /* Split title: first half (ink) from the left, second half (accent) from the right; optional layer between them */
+  function splitTitle(a, b, between, id) {
+    return `<div class="split-stage" id="${id}">
+      <h2 class="split-title xl" aria-label="${esc(a)} ${esc(b)}"><span class="st-a" aria-hidden="true">${esc(a)}</span><span class="st-b" aria-hidden="true">${esc(b)}</span></h2>
+      ${between}
+    </div>`;
+  }
+
+  /* Chapter: pill label, a statement that reveals word by word, then a numbered row with two paragraphs and a CTA */
+  function chapter(n, name, label, statement, paras, cta) {
+    const words = esc(statement).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
+    return `<div class="chapter">
+      <span class="pill">${esc(label)}</span>
+      <p class="t-display statement">${words}</p>
+      <div class="ch-row">
+        <div class="ch-name"><span class="ch-no">${n}</span><b>${esc(name)}</b></div>
+        <div class="ch-body">${paras.map((t) => `<p>${esc(t)}</p>`).join("")}${cta ? `<a class="btn" href="${esc(cta[1])}"${cta[1].startsWith("#allwork") ? ' data-jump="allwork"' : ""}>${esc(cta[0])}</a>` : ""}</div>
+      </div>
+    </div>`;
+  }
+
   function row(c) {
     return `<a class="row" href="#${c.slug}" data-series="${series(c)}" data-peek="${c.cover}">
       <span class="no">${c.sheet}</span>
@@ -126,22 +147,17 @@
       </div>
     </section>
 
-    <section class="sheet stick alt who" id="about"><div class="wrap">
-      <div class="who-stage" id="whoStage">
-        <span class="w1 xl" aria-hidden="true">Who</span>
-        ${p.photo ? `<div class="portrait${cutout ? " cut" : ""}" id="portrait"><img src="${p.photo}" alt="${esc(p.name)}"></div>` : ""}
-        <span class="w2 xl" aria-hidden="true">Am I?</span>
-        <p class="note">Architect by training. Creative lead by choice.</p>
-      </div>
-      <div class="about-card">
-        <div>
-          <p><span class="pill">A bit about me</span>${esc(S.about.paragraphs[0])}</p>
-          ${S.about.paragraphs.slice(1).map((t) => `<p>${esc(t)}</p>`).join("")}
-          <div class="chips">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
-        </div>
+    <section class="sheet stick alt who" id="about">
+      ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" decoding="async"></div>` : "", "whoStage")}
+      <div class="wrap">
+        ${chapter(1, "Practice", "Who's behind the work?",
+          "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
+          [S.about.paragraphs[0], S.about.paragraphs[1]],
+          ["See the architecture", "#usquare"])}
         <div class="timeline">${S.about.timeline.map(([y, t, d]) => `<div><span class="yr">${esc(y)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
+        <div class="chips">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
       </div>
-    </div></section>
+    </section>
 
     <section class="sheet collage full-only" id="collage"><div class="collage-stick">
       ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5"><img src="${src}" alt="" loading="lazy"></div>`; }).join("")}
@@ -153,8 +169,15 @@
       <div class="stack">${stack.map(([c, w]) => `<a href="#${c.slug}"><img src="${c.cover}" alt="" loading="lazy"><span class="xl">${esc(w)}</span></a>`).join("")}</div>
     </div></section>
 
-    <section class="sheet stick section r-work" id="work"><div class="wrap">
-      <div class="r-head"><h2 class="xl">Work</h2><p>${work.length} projects. Hover to preview, click to open.</p></div>
+    <section class="sheet stick r-work" id="work">
+      <p class="handoff wrap t-display">Enough about me. Let's talk about the work.</p>
+      ${splitTitle("Selected", "Work", "", "workStage")}
+      <div class="wrap">
+      ${chapter(2, "Work", "Projects I've led",
+        `${work.length} projects across launches, identities, brands and buildings. Every idea and strategy here is mine.`,
+        ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
+        ["Quick look at all work", "#allwork"])}
+      <div class="r-head" id="allwork"><h3 class="t-display">All work</h3><p>Open any project for the brief, the idea and the work.</p></div>
       <div class="seg" role="group" aria-label="Filter work">
         <button type="button" data-f="all" aria-pressed="true">All</button>
         ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
@@ -168,7 +191,9 @@
     </div></section>
 
     ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
-      <div class="r-head"><h2 class="xl">${esc(system.title)}</h2><p>${esc(system.insight)}</p></div>
+      ${chapter(3, "Systems", "Creative OS", system.insight,
+        ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
+        ["See how it works", "#" + system.slug])}
       <a href="#${system.slug}"><img src="${system.cover}" alt="Creative OS layered editor" loading="lazy" class="os-shot"></a>
       <p class="os-more"><a class="more" href="#${system.slug}">See how it works</a></p>
     </div></section>` : ""}
@@ -297,7 +322,11 @@
     const sheets = [...app.querySelectorAll(".sheet")];
     const place = () => sheets.forEach((s) => { if (s.classList.contains("stick")) s.style.top = Math.min(0, innerHeight - s.offsetHeight) + "px"; });
     place();
-    if (!sheetStack.bound) { sheetStack.bound = true; addEventListener("resize", () => sheetStack.place && sheetStack.place()); }
+    if (!sheetStack.bound) {
+      sheetStack.bound = true;
+      addEventListener("resize", () => sheetStack.place && sheetStack.place());
+      if (Motion.gsap) ScrollTrigger.addEventListener("refresh", () => sheetStack.place && sheetStack.place());
+    }
     sheetStack.place = place;
     if (reduced || !Motion.gsap || matchMedia("(max-width: 640px)").matches) return;
     sheets.forEach((s, i) => {
@@ -339,7 +368,23 @@
       });
       ScrollTrigger.create({ trigger: col, start: "top top", end: "bottom bottom", onUpdate: (s) => lines.forEach((l, i) => l.classList.toggle("on", s.progress > (i + 0.5) / (lines.length + 1))) });
     }
-    if (por) ScrollTrigger.create({ trigger: por, start: "top bottom", end: "top 20%", onUpdate: (s) => setQ(s.progress.toFixed(3)) });
+    // Split titles: pinned for one viewport on desktop; halves scrub in from opposite sides, portrait settles between
+    const desktop = matchMedia("(min-width: 641px)").matches;
+    app.querySelectorAll(".split-stage").forEach((stage) => {
+      const a = stage.querySelector(".st-a"), b = stage.querySelector(".st-b"), mid = stage.querySelector(".portrait");
+      if (desktop) {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "+=100%", pin: true, scrub: true, anticipatePin: 1 } });
+        tl.fromTo(a, { xPercent: -30 }, { xPercent: 0, ease: "none" }, 0).fromTo(b, { xPercent: 30 }, { xPercent: 0, ease: "none" }, 0);
+        if (mid) tl.fromTo(mid, { "--q": 0 }, { "--q": 1, ease: "none" }, 0);
+      } else {
+        gsap.from([a, b], { yPercent: 40, opacity: 0, duration: .8, ease: "expo.out", stagger: .06, scrollTrigger: { trigger: stage, start: "top 80%" } });
+        setQ(1);
+      }
+    });
+    // Chapter statements reveal word by word, scrubbed
+    app.querySelectorAll(".statement").forEach((st) => {
+      gsap.fromTo(st.querySelectorAll(".w"), { opacity: .15 }, { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: st, start: "top 85%", end: "bottom 45%", scrub: true } });
+    });
   }
 
   /* ---------- Story viewer ---------- */
