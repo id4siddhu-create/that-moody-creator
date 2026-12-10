@@ -50,7 +50,7 @@ window.SITE = {
   ],
 
   hero: {
-    line: "I design campaigns for India's biggest developers — and build the systems that ship them.",
+    line: "Architect turned creative lead, with 5+ years in design. I build campaigns for India's biggest developers, and the systems that ship them.",
     sub: "Trained as an architect, ran my own design firm, now leading real estate campaigns at Insomniacs Digital. Concept to launch, brand to performance, idea to automation.",
     position: "Creative lead who turns real estate into brands people want.",
     columns: [
@@ -577,8 +577,8 @@ window.SITE = {
       sheet: "D-02",
       client: "B.Arch thesis, VSSUT",
       title: "Creative Office Space",
-      project: "Architectural thesis 2022 · 12.41-acre campus",
-      year: "2022",
+      project: "Architectural thesis 2021 · 12.41-acre campus",
+      year: "2021",
       tags: ["Architecture", "Campus planning", "Thesis"],
       cover: "assets/work/thesis/02.jpg",
       brief: "Design a creative office campus on a 12.41-acre site (B.Arch thesis, 10th semester).",
