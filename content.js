@@ -80,7 +80,7 @@ window.SITE = {
       brief: "Launch a luxury 3 & 4 BHK tower in Miyapur on an unusual offer: pay 10% now and nothing till possession.",
       insight: "Buyers don't fear the price, they fear committing money before they see value. The offer had to feel like a rule change, not a discount.",
       idea: "Put \"Pay Later\" where people always pay first — parking gates, metro counters, airport check-ins. One picture explains a post-paid home. Teasers built suspense (\"Pause\", \"Before you sign anything\"), then the launch, a countdown, humour and FOMO routes kept it running.",
-      role: "Concept, campaign strategy, art direction and design across every stage.",
+      role: "Led a team of 4+: concept, campaign strategy and art direction across every stage. I presented the work to the client.",
       made: "Teasers in 4 routes, launch creatives, countdown, print banners (5×5 to 10×5 ft), 4-page brochure, WhatsApp creatives, channel-partner invite (ITC Kohenur).",
       result: null, // TODO: leads / CPL / site visits from the account manager
       images: [
@@ -106,7 +106,7 @@ window.SITE = {
       brief: "Introduce a premium 3 & 4 BHK project in Panathur before it could even be named.",
       insight: "The architecture's defining feature was the curve. That was the brand.",
       idea: "One idea carried through everything: the curve. Spiral staircases and portals in the teasers, curved frames in the launch, a glowing arc over the city, and copy that bends the same way — \"Living ahead of the curve is old. With the curve is new.\"",
-      role: "Creative direction, five visual routes, copy and design; full and mini brochures.",
+      role: "Led the team: creative direction, five visual routes, copy and design; full and mini brochures.",
       made: "Codename teasers, Life in Focus, Frame of Life, Bengaluru in a New Radius, Life in Its Element, launch hoardings, 23-page and 14-page brochures.",
       result: null,
       images: [
@@ -132,7 +132,7 @@ window.SITE = {
       brief: "Paid-media creative for three L&T projects at very different price points: ₹2.9 Cr in Powai, ₹3.7 Cr in Mahim, ₹10.75 Cr in Parel.",
       insight: "Performance ads usually mean a render and a price. Each buyer here wanted something different: green, connection, height.",
       idea: "Elixir Reserve 2: furniture placed in open nature — your living room opens onto green. Island Cove: a matrix of visual routes × location messages to find the winning pitch. The Gateway: the logo's pillar shape becomes a frame around the view.",
-      role: "Concepts, art direction and the full ad system across formats (1:1, 4:5, 9:16, landscape).",
+      role: "Solo: concepts, art direction and the full ad system across formats (1:1, 4:5, 9:16, landscape). I presented the work to the client.",
       made: "Concept routes, offer ads, message-test variants, price-phase updates across 2025–26.",
       result: null, // TODO: winning variant / CPL if available
       images: [
@@ -304,7 +304,7 @@ window.SITE = {
       brief: "Create a project brand from scratch and launch it.",
       insight: "Aqua, openness, intention — water as a quiet luxury, not a resort cliché.",
       idea: "A flowing ornament mark that becomes pattern, signage and frame, carried from the brand book into teasers, OOH, standees and the brochure.",
-      role: "Identity, brand book, launch campaign and print.",
+      role: "Solo, start to finish: concept, identity, brand book, launch campaign and print.",
       made: "Logo and brand book, teasers, OOH, standee, brochure, signage mockups.",
       // Source: Xanadu Realty handout (scribd.com/document/919102577). Project-wide sales, not campaign-only.
       result: "Project outcome, as reported by sales partner Xanadu Realty: ₹150 Cr+ revenue, 850+ walk-ins and 130+ bookings.",
@@ -329,7 +329,7 @@ window.SITE = {
       brief: "Launch a boutique community of 4 & 5 BHK luxury villas off Hennur Road, from ₹5.49 Cr.",
       insight: "At ₹5 Cr+, buyers have seen every amenity list. Loud luxury reads as common; real exclusivity is quiet. Rarity, not volume, is what they're paying for.",
       idea: "Teased as \"Luxury That Whispers\", launched as \"This is luxury, mastered. A boutique retreat where rarity defines value.\" Classical arches became the device that carries everything: they frame the lifestyle visuals on the site wall, open up the brochure and set the tone of the teasers, with Kannada lockups beside the English.",
-      role: "Concept, campaign line, art direction and design across teasers, launch, OOH, site branding and brochure.",
+      role: "Led a team of 4+: concept, campaign line and art direction across teasers, launch, OOH, site branding and brochure. I presented the work to the client.",
       made: "Teasers, launch hoardings, site wall with arch frames, experience-centre panels, brochure, #TBPInsights leadership posts.",
       result: null,
       images: [
