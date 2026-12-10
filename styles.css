@@ -528,10 +528,10 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 .ch-title { padding-top: 0; }
 .chapter:has(> .ch-title) { padding-top: clamp(16px, 2vw, 24px); }
 
-/* Hero name: first name as an outline, surname initial solid blue */
+/* Hero name: outlined; first name in ink, surname initial in blue */
 /* stroke painted under the fill (page colour) so overlapping letter parts leave no inner lines */
 .r-name .name-in { color: var(--panel); -webkit-text-stroke: clamp(3px, .024em, 6px) var(--ink); paint-order: stroke fill; }
-.r-name .nm-last { color: var(--accent); -webkit-text-stroke: 0; }
+.r-name .nm-last { -webkit-text-stroke-color: var(--accent); }
 
 /* All projects: first ten, then "View more" (a filter always shows every match) */
 .rows:not(.all):not(.filtered) .row-more { display: none; }
