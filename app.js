@@ -78,7 +78,7 @@
   function chapter(n, name, label, statement, paras, cta) {
     const words = esc(statement).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
     return `<div class="chapter">
-      <span class="pill">${esc(label)}</span>
+      ${Array.isArray(label) ? `<h2 class="work-title xl ch-title"><span>${esc(label[0])}</span> <span class="st-b">${esc(label[1])}</span></h2>` : `<span class="pill">${esc(label)}</span>`}
       <p class="t-display statement">${words}</p>
       <div class="ch-row">
         <div class="ch-name"><span class="ch-no">${n}</span><b>${esc(name)}</b></div>
@@ -136,7 +136,7 @@
     </div></section>
 
     ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
-      ${chapter(1, "Systems", "Creative OS", system.insight,
+      ${chapter(1, "Systems", ["Creative", "OS"], system.insight,
         ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
         ["See how it works", "#" + system.slug])}
       <a href="#${system.slug}">${pic(system.cover, "Creative OS layered editor", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>

@@ -523,3 +523,7 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 /* Selected work: keep breathing room under the last cards (the cards' margin used to collapse out of the sheet) */
 .r-work, .who { display: flow-root; padding-bottom: var(--gap); }
 .r-work .cards { margin-bottom: 0; }
+
+/* Creative OS: section title set like "Selected work" (sits at the top of its sheet, so no extra top padding) */
+.ch-title { padding-top: 0; }
+.chapter:has(> .ch-title) { padding-top: clamp(16px, 2vw, 24px); }
