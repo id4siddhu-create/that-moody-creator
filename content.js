@@ -1154,7 +1154,7 @@ window.SITE = {
     ],
     timeline: [
       ["2025 – now", "Senior Visualizer, Insomniacs Digital", "Joined as graphic designer. Real estate campaigns, identities and pitches for 30+ brands."],
-      ["Earlier", "Co-founder, Usquare Design Lab Pvt Ltd", "~40 projects in Mumbai, Pune, Bhubaneswar and Berhampur. Design, client handling, delivery."], // TODO: add years + firm name
+      ["2017 – 2025", "Co-founder, Usquare Design Lab Pvt Ltd", "Started in college. ~40 projects in Mumbai, Pune, Bhubaneswar and Berhampur. Design, client handling, delivery. Launched Behomly, the company's brand, in 2023."],
       ["2021", "B.Arch, VSSUT", "Bachelor of Architecture."],
     ],
     freelance: "Freelance, 2021 – now: D2C, fashion, furniture, tools and event brands", // shown as the first tag under the timeline
