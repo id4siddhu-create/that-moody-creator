@@ -111,7 +111,7 @@
 
     const html = `
     <section class="sheet stick r-hero" id="hero">
-      <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
+      <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name.replace(/\s+\S+$/, ""))} <span class="nm-last">${esc(p.name.split(/\s+/).pop())}</span></span></span></h1></div>
       <div class="wrap">
         <p class="r-line" aria-label="${esc(h.rotor ? "Creative lead for " + h.rotor.join(", ") : h.position)}"><span class="mask" aria-hidden="true"><span class="line-in">${h.rotor ? `Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span>` : esc(h.position)}</span></span></p>
         <p class="r-sub">${esc(h.line)}</p>

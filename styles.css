@@ -527,3 +527,8 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 /* Creative OS: section title set like "Selected work" (sits at the top of its sheet, so no extra top padding) */
 .ch-title { padding-top: 0; }
 .chapter:has(> .ch-title) { padding-top: clamp(16px, 2vw, 24px); }
+
+/* Hero name: first name as an outline, surname initial solid blue */
+/* stroke painted under the fill (page colour) so overlapping letter parts leave no inner lines */
+.r-name .name-in { color: var(--panel); -webkit-text-stroke: clamp(3px, .024em, 6px) var(--ink); paint-order: stroke fill; }
+.r-name .nm-last { color: var(--accent); -webkit-text-stroke: 0; }
