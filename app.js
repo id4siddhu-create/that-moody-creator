@@ -66,14 +66,6 @@
     return rows.join("");
   }
 
-  /* Split title: first half (ink) from the left, second half (accent) from the right; optional layer between them */
-  function splitTitle(a, b, between, id) {
-    return `<div class="split-stage" id="${id}">
-      <h2 class="split-title xl" aria-label="${esc(a)} ${esc(b)}"><span class="st-a" aria-hidden="true">${esc(a)}</span><span class="st-b" aria-hidden="true">${esc(b)}</span></h2>
-      ${between}
-    </div>`;
-  }
-
   /* Chapter: pill label, a statement that reveals word by word, then a numbered row with two paragraphs and a CTA */
   function chapter(n, name, label, statement, paras, cta) {
     const words = esc(statement).split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
@@ -143,9 +135,8 @@
     </div></section>` : ""}
 
     <section class="sheet stick alt who" id="about">
-      ${splitTitle("Who", "Am I?", "", "whoStage")}
       <div class="wrap">
-        ${chapter(2, "Practice", "Who's behind the work?",
+        ${chapter(2, "Practice", ["Who", "am I?"],
           "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
           [S.about.paragraphs[0], S.about.paragraphs[1]],
           ["See the architecture", "#usquare"])}
