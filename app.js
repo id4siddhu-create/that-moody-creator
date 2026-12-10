@@ -208,7 +208,6 @@
     bindRows();
     bindMusic();
     fitName();
-    sheetStack();
     heroMotion();
     scrollFx();
   }
@@ -298,27 +297,6 @@
     const delay = 0.1;
     gsap.from(hero.querySelector(".name-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay });
     gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
-    gsap.to(hero.querySelector(".r-name"), { yPercent: 15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-  }
-
-  /* ---------- Sheet stack: sticky sheets; the one being covered scales to .94 and dims over the last 30% ---------- */
-  function sheetStack() {
-    const sheets = [...app.querySelectorAll(".sheet")];
-    const place = () => sheets.forEach((s) => { if (s.classList.contains("stick")) s.style.top = Math.min(0, innerHeight - s.offsetHeight) + "px"; });
-    place();
-    if (!sheetStack.bound) {
-      sheetStack.bound = true;
-      addEventListener("resize", () => sheetStack.place && sheetStack.place());
-      if (Motion.gsap) ScrollTrigger.addEventListener("refresh", () => sheetStack.place && sheetStack.place());
-    }
-    sheetStack.place = place;
-    if (reduced || !Motion.gsap || matchMedia("(max-width: 640px)").matches) return;
-    sheets.forEach((s, i) => {
-      const next = sheets[i + 1];
-      if (!next || !s.classList.contains("stick")) return;
-      gsap.fromTo(s, { scale: 1, "--dim": 0 }, { scale: .94, "--dim": .4, ease: "none", immediateRender: false,
-        scrollTrigger: { trigger: next, start: "top bottom", end: () => "top " + Math.max(0, innerHeight * 0.3) + "px", scrub: true, invalidateOnRefresh: true } });
-    });
   }
 
   /* ---------- Music (YouTube Music playlist, loaded on demand) ---------- */
@@ -341,50 +319,15 @@
 
   /* ---------- Scroll-driven effects, all on ScrollTrigger (one system, driven by Lenis) ---------- */
   function scrollFx() {
-    const col = document.getElementById("collage"), por = document.getElementById("portrait");
-    const lines = col ? [...col.querySelectorAll("h2 span")] : [];
+    const por = document.getElementById("portrait");
     const setQ = (q) => { if (por) { por.style.setProperty("--q", q); por.parentElement.style.setProperty("--q", q); } };
-    if (reduced || !Motion.gsap) { lines.forEach((l) => l.classList.add("on")); setQ(1); return; }
-    if (col) {
-      col.querySelectorAll(".float").forEach((el) => {
-        const d = +el.dataset.depth;
-        gsap.fromTo(el, { yPercent: 60 * d * 5, rotate: -3 * d }, { yPercent: -60 * d * 5, rotate: 3 * d, ease: "none", scrollTrigger: { trigger: col, start: "top top", end: "bottom bottom", scrub: true } });
-      });
-      ScrollTrigger.create({ trigger: col, start: "top top", end: "bottom bottom", onUpdate: (s) => lines.forEach((l, i) => l.classList.toggle("on", s.progress > (i + 0.5) / (lines.length + 1))) });
-    }
-    // Split titles: pinned for one viewport on desktop; halves scrub in from opposite sides, portrait settles between
-    const desktop = matchMedia("(min-width: 641px)").matches;
+    setQ(1);
+    if (reduced || !Motion.gsap) return;
+    // Split titles: both halves rise in once as they come into view (no pinning, no scrubbing)
     app.querySelectorAll(".split-stage").forEach((stage) => {
-      const a = stage.querySelector(".st-a"), b = stage.querySelector(".st-b"), mid = stage.querySelector(".portrait");
-      if (desktop) {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "+=100%", pin: true, scrub: true, anticipatePin: 1 } });
-        tl.fromTo(a, { xPercent: -30 }, { xPercent: 0, ease: "none" }, 0).fromTo(b, { xPercent: 30 }, { xPercent: 0, ease: "none" }, 0);
-        if (mid) tl.fromTo(mid, { "--q": 0 }, { "--q": 1, ease: "none" }, 0);
-      } else {
-        gsap.from([a, b], { yPercent: 40, opacity: 0, duration: .8, ease: "expo.out", stagger: .06, scrollTrigger: { trigger: stage, start: "top 80%" } });
-        setQ(1);
-      }
+      gsap.from([stage.querySelector(".st-a"), stage.querySelector(".st-b")], { yPercent: 30, opacity: 0, duration: .8, ease: "expo.out", stagger: .06, scrollTrigger: { trigger: stage, start: "top 80%" } });
     });
-    // Kinetic rows: each word slides in 8% from its own side as the row crosses 80% of the viewport
-    app.querySelectorAll(".k-row").forEach((r) => {
-      gsap.from(r.querySelector(".k-word"), { xPercent: r.classList.contains("right") ? 8 : -8, opacity: 0, duration: .8, ease: "expo.out", scrollTrigger: { trigger: r, start: "top 80%" } });
-    });
-    // Zoom-to-card: pinned full-bleed visual clips down to a rounded card while the image counter-scales
-    const zoom = document.getElementById("zoom");
-    if (zoom) {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: zoom, start: "top top", end: "+=120%", pin: true, scrub: true, anticipatePin: 1 } });
-      tl.fromTo(zoom.querySelector(".zoom-clip"), { clipPath: "inset(0% 0% 0% 0% round 0px)" }, { clipPath: desktop ? "inset(12% 18% 12% 18% round 28px)" : "inset(10% 6% 10% 6% round 20px)", ease: "none" }, 0)
-        .fromTo(zoom.querySelector(".zoom-clip img"), { scale: 1.15 }, { scale: 1, ease: "none" }, 0)
-        .fromTo(zoom.querySelector(".zoom-cap"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, ease: "none" }, .6);
-    }
-    // Project cards: sticky; each arriving card pushes the previous one down to .95
-    const cards = [...app.querySelectorAll(".card")];
-    cards.forEach((card, i) => {
-      const next = cards[i + 1]; if (!next) return;
-      gsap.fromTo(card, { scale: 1 }, { scale: .95, ease: "none", immediateRender: false, scrollTrigger: { trigger: next, start: "top bottom", end: "top 76px", scrub: true } });
-    });
-    // Chapter statements reveal word by word, scrubbed
-    // (grey → ink per word, so the text stays readable at every point of the reveal)
+    // Chapter statements reveal word by word (grey to ink, so the text stays readable at every point)
     app.querySelectorAll(".statement").forEach((st) => {
       const ws = [...st.querySelectorAll(".w")];
       ScrollTrigger.create({ trigger: st, start: "top 85%", end: "bottom 45%", onUpdate: (s) => { const n = Math.round(s.progress * ws.length); ws.forEach((w, i) => w.classList.toggle("on", i < n)); } });
