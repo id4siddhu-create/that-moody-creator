@@ -563,7 +563,7 @@ window.SITE = {
       insight: null,
       idea: "Design it, render it, build it. A G+3 residence in white planes with timber and brick accents, and interiors taken from layout to finished rooms, with site photos of what was actually built.",
       role: "Co-founder: design, 3D visualisation, client handling and site delivery.",
-      made: "Around 40 projects across Berhampur, Bhubaneswar, Pune and Mumbai.",
+      made: "Around 40 projects across Mumbai, Pune, Bhubaneswar and Berhampur.",
       result: null,
       images: [
         ["assets/work/usquare/01.jpg", "G+3 residence"],
@@ -1148,14 +1148,14 @@ window.SITE = {
 
   about: {
     paragraphs: [
-      "I'm an architect by training (B.Arch, VSSUT, 2021). In college I co-founded an architecture and interiors firm and delivered around 40 projects across Berhampur, Bhubaneswar, Pune and Mumbai — client meetings, budgets, site teams and all.",
+      "I'm an architect by training (B.Arch, VSSUT, 2021). In college I co-founded an architecture and interiors firm and delivered around 40 projects across Mumbai, Pune, Bhubaneswar and Berhampur — client meetings, budgets, site teams and all.",
       "I moved into advertising as a graphic designer and grew into Senior Visualizer at Insomniacs Digital, a real estate marketing agency. I now take projects from brief to launch: positioning, campaign routes, identity, OOH, print, performance and film.",
       "Lately I've been building tools — Creative OS and AI-assisted workflows — so teams spend less time resizing and more time thinking.",
     ],
     timeline: [
       ["2025 – now", "Freelance", "Performance creative and identity for D2C, fashion, furniture, tools and event brands."],
       ["2025 – now", "Senior Visualizer, Insomniacs Digital", "Joined as graphic designer. Real estate campaigns, identities and pitches for 30+ brands."],
-      ["Earlier", "Co-founder, Usquare Design Lab Pvt Ltd", "~40 projects in Berhampur, Bhubaneswar, Pune and Mumbai. Design, client handling, delivery."], // TODO: add years + firm name
+      ["Earlier", "Co-founder, Usquare Design Lab Pvt Ltd", "~40 projects in Mumbai, Pune, Bhubaneswar and Berhampur. Design, client handling, delivery."], // TODO: add years + firm name
       ["2021", "B.Arch, VSSUT", "Bachelor of Architecture."],
     ],
     skills: ["Creative strategy", "Campaign concepts", "Art direction", "Identity systems", "Copywriting", "Performance creative", "AI image & video", "Creative automation", "Team leadership", "Architecture & spatial"],
