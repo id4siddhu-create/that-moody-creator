@@ -416,8 +416,8 @@ html.deep #app { visibility: hidden; }
 .r-sub { max-width: 46ch; margin: 20px 0 0; color: var(--ink-2); font-size: clamp(17px, 1.4vw, 21px); }
 .r-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px; }
 .strip { margin-top: clamp(32px, 4vw, 56px); padding-top: 24px; border-top: 1px solid var(--line); }
-.strip .t-label { display: block; color: var(--ink-2); margin-bottom: 16px; }
-.strip-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 36px; }
+.strip .t-label { display: block; color: var(--ink-2); margin-bottom: 16px; text-align: center; }
+.strip-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 36px; }
 .strip-logos img { height: 26px; width: auto; max-width: 120px; object-fit: contain; filter: brightness(0); opacity: .5; }
 .strip-logos img.keep { filter: grayscale(1) contrast(1.2); opacity: .7; }
 @media (min-width: 641px) { .m-short { display: none; } }
