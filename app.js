@@ -121,7 +121,7 @@
     <section class="sheet stick r-hero" id="hero">
       <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
       <div class="wrap">
-        <p class="r-line"><span class="mask"><span class="line-in">${esc(h.position)}</span></span></p>
+        <p class="r-line" aria-label="${esc(h.rotor ? "Creative lead for " + h.rotor.join(", ") : h.position)}"><span class="mask" aria-hidden="true"><span class="line-in">${h.rotor ? `Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span>` : esc(h.position)}</span></span></p>
         <p class="r-sub">${esc(h.line)}</p>
         <div class="r-actions"><a class="btn" href="#work" data-jump="work">View work</a><span class="badge">${esc(p.available)}</span></div>
         <div class="strip"><span class="t-label">${logoN}+ brands, including</span>
@@ -206,6 +206,7 @@
     bindRows();
     fitName();
     heroMotion();
+    startRotor();
     scrollFx();
   }
 
@@ -271,7 +272,7 @@
   function fitName() {
     const el = app.querySelector(".r-name"); if (!el) return;
     const box = el.parentElement;
-    const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = Math.min(208, 100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
+    const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = (100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
     fit(); document.fonts && document.fonts.ready.then(fit);
     if (!fitName.bound) { fitName.bound = true; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (app.querySelector(".r-name")) fitName(); }, 150); }); }
   }
@@ -281,6 +282,25 @@
     const vids = app.querySelectorAll("video[data-src]");
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const v = e.target; v.poster = v.dataset.poster; v.src = v.dataset.src; v.removeAttribute("data-src"); io.unobserve(v); }), { rootMargin: "600px 0px" });
     vids.forEach((v) => io.observe(v));
+  }
+
+  /* Rolling word after "Creative lead for": rolls up through the line mask every 2.4s, paused off screen and for reduced motion */
+  let rotorTimer, rotorIO;
+  function startRotor() {
+    clearInterval(rotorTimer); rotorIO && rotorIO.disconnect();
+    const el = document.getElementById("rotor"), words = S.hero.rotor || [];
+    if (!el || reduced || words.length < 2) return;
+    let n = 0;
+    const tick = () => {
+      if (!document.body.contains(el)) return clearInterval(rotorTimer);
+      n = (n + 1) % words.length;
+      el.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { duration: 260, easing: "cubic-bezier(.78,.01,.32,1)" }).onfinish = () => {
+        el.textContent = words[n];
+        el.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
+      };
+    };
+    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 2400); });
+    rotorIO.observe(el);
   }
 
   /* Hero: a short fade only; the name is never clipped or moved */

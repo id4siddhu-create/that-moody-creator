@@ -54,6 +54,7 @@ window.SITE = {
     line: "Architect turned creative lead, with 5+ years in design. I build campaigns for India's biggest developers, and the systems that ship them.",
     sub: "Trained as an architect, ran my own design firm, now leading real estate campaigns at Insomniacs Digital. Concept to launch, brand to performance, idea to automation.",
     position: "Creative lead who turns real estate into brands people want.",
+    rotor: ["real estate launches", "brand identities", "D2C brands", "campaign pitches", "AI workflows"], // rolls after "Creative lead for"
     columns: [
       ["Real estate", "L&T Realty · Urbanrise · Sumadhura · NCC Urban · Ajmera"],
       ["Brands", "Chantèro · Cove & Lane · STIHL · Goode Studio · Polaris"],

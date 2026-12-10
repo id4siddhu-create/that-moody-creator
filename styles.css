@@ -512,3 +512,10 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .cta-row .cta-main { margin-top: 0; }
 .contact .btn.ghost { color: var(--accent-on-dark); box-shadow: inset 0 0 0 1px var(--accent-on-dark); }
+
+/* Hero: full-width name, everything centred, rolling word in blue */
+.r-name { margin-inline: auto; }
+.r-hero .wrap { text-align: center; }
+.r-hero .r-sub { margin-inline: auto; }
+.r-hero .r-actions { justify-content: center; }
+.rotor { display: inline-block; color: var(--accent); }
