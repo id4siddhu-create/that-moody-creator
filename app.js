@@ -290,7 +290,7 @@
     vids.forEach((v) => io.observe(v));
   }
 
-  /* Rolling word after "Creative lead for": rolls up through the line mask every 2.4s, paused off screen and for reduced motion */
+  /* Rolling word after "Creative lead for": rolls up through the line mask every 1.6s, paused off screen and for reduced motion */
   let rotorTimer, rotorIO;
   function startRotor() {
     clearInterval(rotorTimer); rotorIO && rotorIO.disconnect();
@@ -300,12 +300,15 @@
     const tick = () => {
       if (!document.body.contains(el)) return clearInterval(rotorTimer);
       n = (n + 1) % words.length;
-      el.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { duration: 260, easing: "cubic-bezier(.78,.01,.32,1)" }).onfinish = () => {
+      // Out (held off-screen so the word never flashes back), swap, then in
+      const out = el.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { duration: 180, easing: "cubic-bezier(.78,.01,.32,1)", fill: "forwards" });
+      out.onfinish = () => {
         el.textContent = words[n];
-        el.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
+        el.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.16,1,.3,1)" });
+        out.cancel();
       };
     };
-    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 2400); });
+    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 1600); });
     rotorIO.observe(el);
   }
 
