@@ -79,8 +79,9 @@
     </div>`;
   }
 
+  const ARCH_N = 10; // All projects shows this many until "View more"
   function row(c, n) {
-    return `<a class="row" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
+    return `<a class="row${n >= ARCH_N ? " row-more" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
       <span class="no">${String(n + 1).padStart(2, "0")}</span>
       <span class="ttl xl">${esc(c.title)}</span>
       <span class="cl">${esc(c.client)}<br>${esc(c.year)}</span>
@@ -154,7 +155,8 @@
         <button type="button" data-f="all" aria-pressed="true">All</button>
         ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
       </div>
-      <div class="rows">${work.map(row).join("")}</div>
+      <div class="rows" id="archRows">${work.map(row).join("")}</div>
+      ${work.length > ARCH_N ? `<p class="rows-more"><button type="button" class="btn ghost" data-more aria-expanded="false" aria-controls="archRows">View more (${work.length - ARCH_N})</button></p>` : ""}
       </div>
     </div></section>
 
@@ -230,6 +232,15 @@
   }
 
   /* ---------- Filter (segmented control) ---------- */
+  function expandRows(btn) {
+    const rows = document.getElementById("archRows"); if (!rows) return;
+    rows.classList.add("all");
+    const more = btn || app.querySelector("[data-more]");
+    if (more) { more.setAttribute("aria-expanded", "true"); more.closest(".rows-more").hidden = true; }
+    rows.querySelector(".row-more")?.focus({ preventScroll: true });
+    Motion.refresh();
+  }
+
   function bindFilter() {
     const seg = app.querySelector(".seg"); if (!seg) return;
     // Kinetic rows with a series filter: set the filter, then glide to the list
@@ -242,7 +253,11 @@
       const b = e.target.closest("[data-f]"); if (!b) return;
       seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
       app.querySelectorAll(".row").forEach((t) => { t.hidden = b.dataset.f !== "all" && t.dataset.series !== b.dataset.f; });
+      // A filter shows every match; "All" goes back to the first ten unless the list was expanded
+      document.getElementById("archRows").classList.toggle("filtered", b.dataset.f !== "all");
+      Motion.refresh();
     });
+    app.querySelector("[data-more]")?.addEventListener("click", (e) => expandRows(e.currentTarget));
   }
 
   /* ---------- Hover preview that follows the cursor over work rows ---------- */
@@ -467,7 +482,7 @@
   document.addEventListener("click", (e) => {
     const openAll = e.target.closest("[data-openall]");
     if (openAll) {
-      const arch = document.getElementById("archive"); arch.classList.add("open");
+      const arch = document.getElementById("archive"); arch.classList.add("open"); expandRows();
       app.querySelectorAll("[data-openall]").forEach((b) => b.setAttribute("aria-expanded", "true"));
       requestAnimationFrame(() => { Motion.refresh(); const t = document.getElementById("allwork"); Motion.scrollTo(t); focusTarget(t); });
       return;

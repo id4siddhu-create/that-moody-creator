@@ -532,3 +532,9 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 /* stroke painted under the fill (page colour) so overlapping letter parts leave no inner lines */
 .r-name .name-in { color: var(--panel); -webkit-text-stroke: clamp(3px, .024em, 6px) var(--ink); paint-order: stroke fill; }
 .r-name .nm-last { color: var(--accent); -webkit-text-stroke: 0; }
+
+/* All projects: first ten, then "View more" (a filter always shows every match) */
+.rows:not(.all):not(.filtered) .row-more { display: none; }
+.rows-more { margin: 32px 0 0; max-width: none; text-align: center; }
+.rows.filtered ~ .rows-more { display: none; }
+.rows:not(.all):not(.filtered) .row:nth-child(10) { border-bottom: 1px solid var(--line); }
