@@ -519,3 +519,7 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 .r-hero .r-sub { margin-inline: auto; }
 .r-hero .r-actions { justify-content: center; }
 .rotor { display: inline-block; color: var(--accent); }
+
+/* Selected work: keep breathing room under the last cards (the cards' margin used to collapse out of the sheet) */
+.r-work, .who { display: flow-root; padding-bottom: var(--gap); }
+.r-work .cards { margin-bottom: 0; }
