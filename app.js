@@ -308,8 +308,8 @@
         out.cancel();
       };
     };
-    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 1600); });
-    rotorIO.observe(el);
+    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); rotorTimer = e.isIntersecting ? setInterval(tick, 1600) : 0; });
+    rotorIO.observe(el.closest(".r-line") || el); // watch the line, not the word: the word leaves its mask on every roll
   }
 
   /* Hero: a short fade only; the name is never clipped or moved */
