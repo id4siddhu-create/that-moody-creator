@@ -156,7 +156,7 @@
     </div></section>` : ""}
 
     <section class="sheet stick alt who" id="about">
-      ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" loading="lazy" decoding="async"></div>` : "", "whoStage")}
+      ${splitTitle("Who", "Am I?", "", "whoStage")}
       <div class="wrap">
         ${chapter(2, "Practice", "Who's behind the work?",
           "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
