@@ -225,12 +225,12 @@ p { margin: 0 0 16px; max-width: 62ch; }
 /* ---------- Zoom-to-card ---------- */
 
 /* ---------- Project cards (Full experience) ---------- */
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0 0 var(--gap); }
-.card { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--frame); color: var(--on-dark); transform-origin: 50% 0; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin: 0 0 var(--gap); }
+.card-col { display: grid; gap: 16px; }
+.card { position: relative; display: block; border-radius: var(--radius); overflow: hidden; background: var(--frame); color: var(--on-dark); transform-origin: 50% 0; }
 .card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
 .card:hover img { transform: scale(1.04); }
 .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--frame) 88%, transparent) 0%, color-mix(in srgb, var(--frame) 55%, transparent) 30%, transparent 62%); pointer-events: none; }
-.card:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .card-meta { position: absolute; left: 32px; bottom: 28px; right: 220px; z-index: 1; }
 .card-meta .t-label { display: block; color: var(--on-dark-2); margin-bottom: 8px; }
 .card-meta b { display: block; }
@@ -415,7 +415,7 @@ body:not(.quick) .row.featured { display: none; }
   .dash, .dash-grid { grid-template-columns: minmax(0, 1fr); }
   .panel { min-height: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
-  .card, .card:first-child { aspect-ratio: 4 / 5; }
+  .card-col { display: contents; }
   .card-meta { left: 20px; right: 20px; bottom: 84px; }
   .card-cta { left: 20px; right: auto; bottom: 20px; }
   .rows .row { grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; }
@@ -472,7 +472,13 @@ html.deep #app { visibility: hidden; }
 .ring span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Flagship grid: smaller titles on the half-width cards; archive heading at section-title size */
-.card:not(:first-child) .card-meta { left: 24px; right: 24px; bottom: 84px; }
-.card:not(:first-child) .card-meta b { font-size: clamp(24px, 2.4vw, 34px); }
-.card:not(:first-child) .card-cta { left: 24px; right: auto; bottom: 24px; }
+.card .card-meta { left: 24px; right: 24px; bottom: 84px; }
+.card .card-meta b { font-size: clamp(22px, 2.2vw, 32px); }
+.card .card-cta { left: 24px; right: auto; bottom: 24px; }
 #archive .r-head h2 { font-size: clamp(40px, 5vw, 72px); line-height: 1; margin: 0; }
+/* Wide (landscape) visuals: compact caption so the image stays visible; the whole card is the link */
+.card.wide .card-meta { bottom: 18px; left: 20px; right: 20px; }
+.card.wide .card-meta .t-label { display: none; }
+.card.wide .card-meta b { font-size: clamp(18px, 1.6vw, 24px); }
+.card.wide .card-cta { display: none; }
+.card.wide::after { background: linear-gradient(to top, color-mix(in srgb, var(--frame) 80%, transparent) 0%, transparent 38%); }

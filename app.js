@@ -12,8 +12,9 @@
 
   const work = S.cases.filter((c) => !c.system);
   const system = S.cases.find((c) => c.system);
-  // Flagship projects, in this order, as the big cards (Creative OS has its own section after them)
-  const FEATURED = ["ajmera", "sky-habitat", "ncc-urban-retreat", "lt-realty", "elysium"];
+  // Selected work, in this order: real estate launches alternating with brand and identity work
+  // (Creative OS has its own section after them)
+  const FEATURED = ["ajmera", "chantero", "sky-habitat", "bio-valley", "ncc-urban-retreat", "constellation", "lt-realty", "cove-lane", "elysium", "kuber"];
   const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture" };
   const series = (c) => c.sheet[0];
 
@@ -105,6 +106,20 @@
     </div></section>`;
   }
 
+  /* Selected work: two columns, each card at its visual's own aspect ratio (nothing is cropped).
+     Cards go to the shorter column; order:n keeps reading order when phones collapse to one column. */
+  function cardCols(list) {
+    const h = [0, 0], cols = [[], []];
+    list.forEach((c, n) => {
+      const m = IMG[c.cover], r = m ? m[1] / m[0] : 1;
+      const k = h[0] <= h[1] ? 0 : 1; h[k] += r; cols[k].push(`<a class="card${r < 0.8 ? " wide" : ""}" href="#${c.slug}" style="order:${n};aspect-ratio:${m ? m[0] + " / " + m[1] : "1 / 1"}">
+        ${pic(c.cover, "", "(max-width: 640px) 100vw, 600px")}
+        <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
+        <span class="card-cta">View project</span></a>`);
+    });
+    return cols.map((c) => `<div class="card-col">${c.join("")}</div>`).join("");
+  }
+
   function home() {
     const h = S.hero, p = S.person;
     const story = work.filter((c) => c.images.length >= 4);
@@ -129,10 +144,7 @@
 
     <section class="sheet stick r-work" id="work"><div class="wrap">
       <h2 class="work-title xl"><span>Selected</span> <span class="st-b">work</span></h2>
-      <div class="cards">${featured.map((c) => `<a class="card" href="#${c.slug}">
-        ${pic(c.cover, "", "(max-width: 640px) 100vw, 1200px")}
-        <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
-        <span class="card-cta">View project</span></a>`).join("")}</div>
+      <div class="cards">${cardCols(featured)}</div>
       <p class="quick-only q-all"><button type="button" class="btn ghost" data-fullto="allwork">See all ${work.length} projects</button></p>
     </div></section>
 
