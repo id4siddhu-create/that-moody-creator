@@ -52,7 +52,7 @@ window.SITE = {
   hero: {
     line: "I design campaigns for India's biggest developers — and build the systems that ship them.",
     sub: "Trained as an architect, ran my own design firm, now leading real estate campaigns at Insomniacs Digital. Concept to launch, brand to performance, idea to automation.",
-    rotor: ["real estate launches", "D2C brands", "identities", "buildings", "AI workflows"],
+    position: "Creative lead who turns real estate into brands people want.",
     columns: [
       ["Real estate", "L&T Realty · Urbanrise · Sumadhura · NCC Urban · Ajmera"],
       ["Brands", "Chantèro · Cove & Lane · STIHL · Goode Studio · Polaris"],

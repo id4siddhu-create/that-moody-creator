@@ -17,34 +17,10 @@
 <link rel="preload" href="assets/fonts/InterTight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>/* First-time visitors see the welcome screen from the first paint (JS-off visitors go straight to content) */
-try { if (!localStorage.getItem("introSeen") && !location.hash) document.documentElement.classList.add("intro-on"); } catch (e) {}</script>
+<script>/* Deep links (#project) hide the prerendered home until the project has rendered, so it never flashes */
+if (location.hash.length > 1) document.documentElement.classList.add("deep");</script>
 </head>
 <body>
-  <!-- First visit: pick your pace, then (optionally) say who you are -->
-  <div class="intro" id="intro" hidden>
-    <div class="intro-step" data-step="pace">
-      <h1>Welcome.</h1>
-      <p class="intro-sub">How much time do you have?</p>
-      <div class="pace">
-        <button type="button" data-pace="full"><b>Full experience</b><span>Stories, motion and the thinking behind each project.</span></button>
-        <button type="button" data-pace="quick"><b>Quick look</b><span>Just the work, fast. Made for busy inboxes.</span></button>
-      </div>
-    </div>
-    <form class="intro-step" data-step="name" hidden>
-      <h1>One more thing.</h1>
-      <p class="intro-sub">What should I call you? It stays on your device.</p>
-      <div class="fields">
-        <label><span>Your name</span><input name="name" autocomplete="given-name" maxlength="40" placeholder="Priya"></label>
-        <label><span>Company <i>(optional)</i></span><input name="company" autocomplete="organization" maxlength="60" placeholder="Ogilvy"></label>
-      </div>
-      <div class="intro-actions">
-        <button class="btn" type="submit">Continue</button>
-        <button class="link" type="button" data-skip>Skip</button>
-      </div>
-    </form>
-  </div>
-
   <div class="frame">
   <a class="skip-link" href="#work" data-skipmain>Skip to content</a>
   <header class="nav">
@@ -52,7 +28,6 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       <a class="mark" href="./" data-home>Siddharth M</a>
       <nav aria-label="Sections">
         <a href="#work" data-jump="work">Work</a>
-        <a href="#stories" data-jump="stories" class="full-only">Stories</a>
         <a href="#about" data-jump="about">About</a>
         <a href="#contact" data-jump="contact">Contact</a>
       </nav>
@@ -60,12 +35,11 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
     </div>
   </header>
 
-  <main id="app" data-prerendered="home" data-hash="1hnl1jq">
+  <main id="app" data-prerendered="home" data-hash="31l4t2">
     <section class="sheet stick r-hero" id="hero">
-      <div class="wrap"><p class="hello" id="hello"></p></div>
       <div class="name-bleed"><h1 class="r-name xl" aria-label="Siddharth M"><span class="mask"><span class="name-in">Siddharth M</span></span></h1></div>
       <div class="wrap">
-        <p class="r-line"><span class="mask"><span class="line-in">Creative lead for <span class="rotor" id="rotor">real estate launches</span></span></span></p>
+        <p class="r-line"><span class="mask"><span class="line-in">Creative lead who turns real estate into brands people want.</span></span></p>
         <div class="r-cols"><div><b>Real estate</b><span>L&amp;T Realty · Urbanrise · Sumadhura · NCC Urban · Ajmera</span></div><div><b>Brands</b><span>Chantèro · Cove &amp; Lane · STIHL · Goode Studio · Polaris</span></div><div><b>Identity</b><span>Bio Valley · Kuber · Teerth · House of JETS</span></div><div><b>Architecture &amp; systems</b><span>Usquare Design Lab · B.Arch thesis · Creative OS</span></div></div>
         <div class="r-foot"><p>I design campaigns for India's biggest developers — and build the systems that ship them.</p><span class="badge">Available from 1 March 2027 · Mumbai</span></div>
       </div>
@@ -77,34 +51,25 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       
     </div>
       <div class="wrap">
-      <div class="cards full-only"><a class="card" href="#sky-habitat">
+      <div class="cards full-only"><a class="card" href="#ajmera">
+        <picture><source type="image/avif" srcset="assets/work/ajmera/02-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/ajmera/02-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/ajmera/02.jpg" alt="" width="1200" height="1600" loading="lazy" decoding="async"></picture>
+        <span class="card-meta"><span class="t-label">Ajmera Realty, 2025</span><b class="t-display">Where Yelahanka found its calm</b></span>
+        <span class="card-cta">View project</span></a><a class="card" href="#sky-habitat">
         <picture><source type="image/avif" srcset="assets/work/sky-habitat/02-800.avif 800w, assets/work/sky-habitat/02-1400.avif 1400w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/sky-habitat/02-800.webp 800w, assets/work/sky-habitat/02-1400.webp 1400w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/sky-habitat/02.jpg" alt="" width="1496" height="1600" loading="lazy" decoding="async"></picture>
         <span class="card-meta"><span class="t-label">Urbanrise, 2025–26</span><b class="t-display">Hyderabad's First Post-Paid Homes</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#elysium">
-        <picture><source type="image/avif" srcset="assets/work/elysium/01-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/elysium/01-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/elysium/01.jpg" alt="" width="1165" height="1600" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">Sumadhura, 2026</span><b class="t-display">Codename Curve</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#lt-realty">
-        <picture><source type="image/avif" srcset="assets/work/lt-realty/01-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/lt-realty/01-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/lt-realty/01.jpg" alt="" width="1200" height="1200" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">L&amp;T Realty, 2025–26</span><b class="t-display">One developer, three buyers</b></span>
         <span class="card-cta">View project</span></a><a class="card" href="#ncc-urban-retreat">
         <picture><source type="image/avif" srcset="assets/work/ncc/03-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/ncc/03-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/ncc/03.jpg" alt="" width="1200" height="1600" loading="lazy" decoding="async"></picture>
         <span class="card-meta"><span class="t-label">NCC Urban, 2025</span><b class="t-display">This is luxury, mastered.</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#edition">
-        <picture><source type="image/avif" srcset="assets/work/edition/04-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/edition/04-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/edition/04.jpg" alt="" width="1280" height="960" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">Sumadhura, 2026</span><b class="t-display">The Unapologetic Edition</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#chantero">
-        <picture><source type="image/avif" srcset="assets/work/chantero/02-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/chantero/02-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/chantero/02.jpg" alt="" width="1080" height="1080" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">Chantèro, 2026</span><b class="t-display">Own the room</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#constellation">
-        <picture><source type="image/avif" srcset="assets/work/constellation/01-800.avif 800w, assets/work/constellation/01-1400.avif 1400w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/constellation/01-800.webp 800w, assets/work/constellation/01-1400.webp 1400w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/constellation/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">Polaris School of Technology, 2026</span><b class="t-display">Find your north</b></span>
-        <span class="card-cta">View project</span></a><a class="card" href="#usquare">
-        <picture><source type="image/avif" srcset="assets/work/usquare/01-800.avif 800w, assets/work/usquare/01-1400.avif 1400w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/usquare/01-800.webp 800w, assets/work/usquare/01-1400.webp 1400w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/usquare/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture>
-        <span class="card-meta"><span class="t-label">Usquare Design Lab, 2021–22</span><b class="t-display">Architect before advertising</b></span>
+        <span class="card-cta">View project</span></a><a class="card" href="#lt-realty">
+        <picture><source type="image/avif" srcset="assets/work/lt-realty/01-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/lt-realty/01-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/lt-realty/01.jpg" alt="" width="1200" height="1200" loading="lazy" decoding="async"></picture>
+        <span class="card-meta"><span class="t-label">L&amp;T Realty, 2025–26</span><b class="t-display">One developer, three buyers</b></span>
+        <span class="card-cta">View project</span></a><a class="card" href="#elysium">
+        <picture><source type="image/avif" srcset="assets/work/elysium/01-800.avif 800w" sizes="(max-width: 640px) 100vw, 1200px"><source type="image/webp" srcset="assets/work/elysium/01-800.webp 800w" sizes="(max-width: 640px) 100vw, 1200px"><img src="assets/work/elysium/01.jpg" alt="" width="1165" height="1600" loading="lazy" decoding="async"></picture>
+        <span class="card-meta"><span class="t-label">Sumadhura, 2026</span><b class="t-display">Codename Curve</b></span>
         <span class="card-cta">View project</span></a></div>
       <div class="chapter">
       <span class="pill">Projects I've led</span>
-      <p class="t-display statement"><span class="w">20</span> <span class="w">projects</span> <span class="w">across</span> <span class="w">launches,</span> <span class="w">identities,</span> <span class="w">brands</span> <span class="w">and</span> <span class="w">buildings.</span> <span class="w">Every</span> <span class="w">idea</span> <span class="w">and</span> <span class="w">strategy</span> <span class="w">here</span> <span class="w">is</span> <span class="w">mine.</span></p>
+      <p class="t-display statement"><span class="w">20</span> <span class="w">projects</span> <span class="w">across</span> <span class="w">launches,</span> <span class="w">identities,</span> <span class="w">brands</span> <span class="w">and</span> <span class="w">buildings.</span> <span class="w">Each</span> <span class="w">one</span> <span class="w">says</span> <span class="w">what</span> <span class="w">the</span> <span class="w">brief</span> <span class="w">was</span> <span class="w">and</span> <span class="w">exactly</span> <span class="w">what</span> <span class="w">I</span> <span class="w">did.</span></p>
       <div class="ch-row">
         <div class="ch-name"><span class="ch-no">1</span><b>Work</b></div>
         <div class="ch-body"><p>Real estate launches for L&amp;T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.</p><p>Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice.</p><a class="btn" href="#allwork" data-jump="allwork">Quick look at all work</a></div>
@@ -140,7 +105,7 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       <span class="ttl xl">Trends, turned into stories</span>
       <span class="cl">IM Buildcon · Krisala<br>2026</span>
       <img class="rthumb" src="assets/work/trend-reels/02-800.webp" alt="" loading="lazy">
-    </a><a class="row featured" href="#edition" data-series="A" data-peek="assets/work/edition/04-800.webp">
+    </a><a class="row" href="#edition" data-series="A" data-peek="assets/work/edition/04-800.webp">
       <span class="no">A-06</span>
       <span class="ttl xl">The Unapologetic Edition</span>
       <span class="cl">Sumadhura<br>2026</span>
@@ -155,7 +120,7 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       <span class="ttl xl">Once Upon a Time in Bengaluru</span>
       <span class="cl">Urbanrise<br>2026</span>
       <img class="rthumb" src="assets/work/paradise/01-800.webp" alt="" loading="lazy">
-    </a><a class="row" href="#ajmera" data-series="A" data-peek="assets/work/ajmera/02-800.webp">
+    </a><a class="row featured" href="#ajmera" data-series="A" data-peek="assets/work/ajmera/02-800.webp">
       <span class="no">A-09</span>
       <span class="ttl xl">Where Yelahanka found its calm</span>
       <span class="cl">Ajmera Realty<br>2025</span>
@@ -185,12 +150,12 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       <span class="ttl xl">Kuber style guide</span>
       <span class="cl">Kuber<br>2025</span>
       <img class="rthumb" src="assets/work/kuber/01-800.webp" alt="" loading="lazy">
-    </a><a class="row featured" href="#chantero" data-series="C" data-peek="assets/work/chantero/02-800.webp">
+    </a><a class="row" href="#chantero" data-series="C" data-peek="assets/work/chantero/02-800.webp">
       <span class="no">C-01</span>
       <span class="ttl xl">Own the room</span>
       <span class="cl">Chantèro<br>2026</span>
       <img class="rthumb" src="assets/work/chantero/02-800.webp" alt="" loading="lazy">
-    </a><a class="row featured" href="#constellation" data-series="C" data-peek="assets/work/constellation/01-800.webp">
+    </a><a class="row" href="#constellation" data-series="C" data-peek="assets/work/constellation/01-800.webp">
       <span class="no">C-02</span>
       <span class="ttl xl">Find your north</span>
       <span class="cl">Polaris School of Technology<br>2026</span>
@@ -205,7 +170,7 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
       <span class="ttl xl">Three businesses, three ad systems</span>
       <span class="cl">Goode Studio · Freeman Electric · STIHL<br>2025</span>
       <img class="rthumb" src="assets/work/global/01-800.webp" alt="" loading="lazy">
-    </a><a class="row featured" href="#usquare" data-series="D" data-peek="assets/work/usquare/01-800.webp">
+    </a><a class="row" href="#usquare" data-series="D" data-peek="assets/work/usquare/01-800.webp">
       <span class="no">D-01</span>
       <span class="ttl xl">Architect before advertising</span>
       <span class="cl">Usquare Design Lab<br>2021–22</span>
@@ -240,20 +205,6 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
     <section class="sheet collage full-only" id="collage"><div class="collage-stick">
       <div class="float" data-depth="0.35" style="left:4%;top:12%;width:22vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/sky-habitat/02-800.avif 800w, assets/work/sky-habitat/02-1400.avif 1400w" sizes="22vw"><source type="image/webp" srcset="assets/work/sky-habitat/02-800.webp 800w, assets/work/sky-habitat/02-1400.webp 1400w" sizes="22vw"><img src="assets/work/sky-habitat/02.jpg" alt="" width="1496" height="1600" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.6" style="left:72%;top:8%;width:20vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/elysium/01-800.avif 800w" sizes="22vw"><source type="image/webp" srcset="assets/work/elysium/01-800.webp 800w" sizes="22vw"><img src="assets/work/elysium/01.jpg" alt="" width="1165" height="1600" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.8" style="left:10%;top:62%;width:18vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/chantero/02-800.avif 800w" sizes="22vw"><source type="image/webp" srcset="assets/work/chantero/02-800.webp 800w" sizes="22vw"><img src="assets/work/chantero/02.jpg" alt="" width="1080" height="1080" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.45" style="left:78%;top:58%;width:19vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/ncc/04-800.avif 800w" sizes="22vw"><source type="image/webp" srcset="assets/work/ncc/04-800.webp 800w" sizes="22vw"><img src="assets/work/ncc/04.jpg" alt="" width="1200" height="1600" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="1" style="left:40%;top:2%;width:16vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/constellation/01-800.avif 800w, assets/work/constellation/01-1400.avif 1400w" sizes="22vw"><source type="image/webp" srcset="assets/work/constellation/01-800.webp 800w, assets/work/constellation/01-1400.webp 1400w" sizes="22vw"><img src="assets/work/constellation/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.55" style="left:30%;top:78%;width:17vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/edition/02-800.avif 800w" sizes="22vw"><source type="image/webp" srcset="assets/work/edition/02-800.webp 800w" sizes="22vw"><img src="assets/work/edition/02.jpg" alt="" width="1280" height="960" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.9" style="left:58%;top:82%;width:15vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/usquare/01-800.avif 800w, assets/work/usquare/01-1400.avif 1400w" sizes="22vw"><source type="image/webp" srcset="assets/work/usquare/01-800.webp 800w, assets/work/usquare/01-1400.webp 1400w" sizes="22vw"><img src="assets/work/usquare/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture></div><div class="float" data-depth="0.7" style="left:88%;top:34%;width:13vw;aspect-ratio:4/5"><picture><source type="image/avif" srcset="assets/work/cove-lane/01-800.avif 800w" sizes="22vw"><source type="image/webp" srcset="assets/work/cove-lane/01-800.webp 800w" sizes="22vw"><img src="assets/work/cove-lane/01.jpg" alt="" width="1080" height="1080" loading="lazy" decoding="async"></picture></div>
       <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
-    </div></section>
-
-    <section class="sheet stick dark section full-only" id="make"><div class="wrap">
-      <div class="r-head light"><h2 class="t-display">What I make</h2><p>Five kinds of work, one way of thinking. Pick one to filter the work.</p></div>
-      <div class="kinetic"><a class="k-row" href="#allwork" data-filter="A">
-        <span class="k-word xl">Launches</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/sky-habitat/02-800.avif 800w, assets/work/sky-habitat/02-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/sky-habitat/02-800.webp 800w, assets/work/sky-habitat/02-1400.webp 1400w" sizes="132px"><img src="assets/work/sky-habitat/02.jpg" alt="" width="1496" height="1600" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/ncc/01-800.avif 800w, assets/work/ncc/01-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/ncc/01-800.webp 800w, assets/work/ncc/01-1400.webp 1400w" sizes="132px"><img src="assets/work/ncc/01.jpg" alt="" width="1536" height="635" loading="lazy" decoding="async"></picture></span></a><a class="k-row right" href="#allwork" data-filter="B">
-        <span class="k-word xl">Identities</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/bio-valley/02-800.avif 800w, assets/work/bio-valley/02-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/bio-valley/02-800.webp 800w, assets/work/bio-valley/02-1400.webp 1400w" sizes="132px"><img src="assets/work/bio-valley/02.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/kuber/02-800.avif 800w, assets/work/kuber/02-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/kuber/02-800.webp 800w, assets/work/kuber/02-1400.webp 1400w" sizes="132px"><img src="assets/work/kuber/02.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture></span></a><a class="k-row" href="#allwork" data-filter="C">
-        <span class="k-word xl">Brands</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/chantero/02-800.avif 800w" sizes="132px"><source type="image/webp" srcset="assets/work/chantero/02-800.webp 800w" sizes="132px"><img src="assets/work/chantero/02.jpg" alt="" width="1080" height="1080" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/cove-lane/01-800.avif 800w" sizes="132px"><source type="image/webp" srcset="assets/work/cove-lane/01-800.webp 800w" sizes="132px"><img src="assets/work/cove-lane/01.jpg" alt="" width="1080" height="1080" loading="lazy" decoding="async"></picture></span></a><a class="k-row right" href="#allwork" data-filter="D">
-        <span class="k-word xl">Buildings</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/usquare/01-800.avif 800w, assets/work/usquare/01-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/usquare/01-800.webp 800w, assets/work/usquare/01-1400.webp 1400w" sizes="132px"><img src="assets/work/usquare/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/thesis/01-800.avif 800w" sizes="132px"><source type="image/webp" srcset="assets/work/thesis/01-800.webp 800w" sizes="132px"><img src="assets/work/thesis/01.jpg" alt="" width="1132" height="1504" loading="lazy" decoding="async"></picture></span></a><a class="k-row" href="#creative-os">
-        <span class="k-word xl">Systems</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/process/os-editor-800.avif 800w, assets/process/os-editor-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/process/os-editor-800.webp 800w, assets/process/os-editor-1400.webp 1400w" sizes="132px"><img src="assets/process/os-editor.jpg" alt="" width="2000" height="1250" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/process/os-routes-800.avif 800w, assets/process/os-routes-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/process/os-routes-800.webp 800w, assets/process/os-routes-1400.webp 1400w" sizes="132px"><img src="assets/process/os-routes.jpg" alt="" width="2000" height="1250" loading="lazy" decoding="async"></picture></span></a></div>
-      <p class="k-sub t-label">Architecture</p>
-      <div class="kinetic"><a class="k-row right" href="#usquare">
-        <span class="k-word xl">Usquare</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/usquare/01-800.avif 800w, assets/work/usquare/01-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/usquare/01-800.webp 800w, assets/work/usquare/01-1400.webp 1400w" sizes="132px"><img src="assets/work/usquare/01.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/usquare-built/02-800.avif 800w" sizes="132px"><source type="image/webp" srcset="assets/work/usquare-built/02-800.webp 800w" sizes="132px"><img src="assets/work/usquare-built/02.jpg" alt="" width="850" height="1207" loading="lazy" decoding="async"></picture></span></a><a class="k-row" href="#thesis">
-        <span class="k-word xl">Thesis</span><span class="k-thumb"><picture><source type="image/avif" srcset="assets/work/thesis/01-800.avif 800w" sizes="132px"><source type="image/webp" srcset="assets/work/thesis/01-800.webp 800w" sizes="132px"><img src="assets/work/thesis/01.jpg" alt="" width="1132" height="1504" loading="lazy" decoding="async"></picture><picture><source type="image/avif" srcset="assets/work/thesis/04-800.avif 800w, assets/work/thesis/04-1400.avif 1400w" sizes="132px"><source type="image/webp" srcset="assets/work/thesis/04-800.webp 800w, assets/work/thesis/04-1400.webp 1400w" sizes="132px"><img src="assets/work/thesis/04.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"></picture></span></a></div>
     </div></section>
 
     <section class="zoom full-only" id="zoom"><div class="zoom-clip"><picture><source type="image/avif" srcset="assets/work/sky-habitat/01-800.avif 800w" sizes="100vw"><source type="image/webp" srcset="assets/work/sky-habitat/01-800.webp 800w" sizes="100vw"><img src="assets/work/sky-habitat/01.jpg" alt="Hyderabad's First Post-Paid Homes, Urbanrise" width="1329" height="1600" loading="lazy" decoding="async"></picture></div>
@@ -299,16 +250,15 @@ try { if (!localStorage.getItem("introSeen") && !location.hash) document.documen
         <div class="dash-title">
           <div class="ch-name"><span class="ch-no">4</span><b>Contact</b></div>
           <h2 class="split-title xl" aria-label="Let's talk"><span class="st-a" aria-hidden="true">Let's</span><span class="st-b" aria-hidden="true">Talk</span></h2>
-          <a class="btn cta-main" href="mailto:workwithsidd98@gmail.com?subject=Let's%20start%20a%20project">Start a project</a>
+          <a class="btn cta-main" href="mailto:workwithsidd98@gmail.com?subject=Discussing%20a%20role">Get in touch</a>
         </div>
         <div class="dash-grid">
           <div class="panel"><span class="t-label">Availability</span><p class="avail">Available from 1 March 2027, Mumbai</p><p>Associate Creative Director or Creative Lead roles.</p></div>
           <div class="panel"><span class="t-label">Reach out if…</span><ul class="ticks"><li>You're hiring a creative lead who can think and make</li><li>You have a launch that needs one big idea</li><li>You want creative automation that keeps taste human</li></ul></div>
           <div class="panel"><span class="t-label">Email and socials</span><ul class="links"><li><a href="mailto:workwithsidd98@gmail.com">Email me</a></li><li><a href="https://www.linkedin.com/in/siddharth-m-561503325" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="tel:+919437449075">+91 94374 49075</a></li></ul></div>
-          <div class="panel"><span class="t-label">Explored</span><p class="explored"><b class="xl" id="exploredPct">0%</b></p><p id="exploredNote">Scroll the whole site to unlock a hidden theme.</p><button type="button" class="btn ghost" id="themeToggle" hidden>Try the Blueprint theme</button></div>
         </div>
       </div>
-      <p class="foot wrap">Siddharth M, Mumbai. <button type="button" data-reintro>Change how you browse</button></p>
+      <p class="foot wrap">Siddharth M, Mumbai.</p>
     </footer></main>
   </div>
   <img class="peek" id="peek" alt="" aria-hidden="true">

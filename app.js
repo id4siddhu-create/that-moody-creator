@@ -12,6 +12,8 @@
 
   const work = S.cases.filter((c) => !c.system);
   const system = S.cases.find((c) => c.system);
+  // Flagship projects, in this order, as the big cards (Creative OS has its own section after them)
+  const FEATURED = ["ajmera", "sky-habitat", "ncc-urban-retreat", "lt-realty", "elysium"];
   const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture" };
   const series = (c) => c.sheet[0];
 
@@ -45,46 +47,6 @@
   paceBtn.addEventListener("click", () => setPace(document.body.classList.contains("quick") ? "full" : "quick"));
   setPace(store.get("pace") || "full");
 
-  /* ---------- Visitor ---------- */
-  const visitor = () => ({ name: store.get("vName"), company: store.get("vCompany") });
-  function hello() {
-    const v = visitor();
-    if (!v.name) return "";
-    return `Hi <b>${esc(v.name)}</b>${v.company ? ` from ${esc(v.company)}` : ""}, thanks for stopping by. <button type="button" data-forget>Not you?</button>`;
-  }
-
-  /* ---------- Intro ---------- */
-  const intro = document.getElementById("intro");
-  const stepPace = intro.querySelector('[data-step="pace"]'), stepName = intro.querySelector('[data-step="name"]');
-  function closeIntro() {
-    store.set("introSeen", "1");
-    // Unlock immediately so the very first wheel flick scrolls; the fade-out is purely visual
-    if (!intro.hidden) Motion.lockScroll(false);
-    document.documentElement.classList.remove("intro-on");
-    route();
-    if (reduced) { intro.hidden = true; return; }
-    intro.classList.add("out");
-    setTimeout(() => { intro.hidden = true; intro.classList.remove("out"); }, 600);
-  }
-  function openIntro() {
-    stepPace.hidden = false; stepName.hidden = true;
-    if (intro.hidden) Motion.lockScroll(true);
-    intro.hidden = false;
-    stepPace.querySelector("button").focus();
-  }
-  stepPace.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pace]"); if (!b) return;
-    setPace(b.dataset.pace);
-    stepPace.hidden = true; stepName.hidden = false; stepName.querySelector("input").focus();
-  });
-  stepName.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = new FormData(stepName), n = String(f.get("name") || "").trim(), c = String(f.get("company") || "").trim();
-    store.set("vName", n || null); store.set("vCompany", n && c ? c : null);
-    closeIntro();
-  });
-  stepName.querySelector("[data-skip]").addEventListener("click", closeIntro);
-
   /* ---------- Home ---------- */
   function contactList() {
     const p = S.person, rows = [];
@@ -117,7 +79,7 @@
   }
 
   function row(c) {
-    const feat = ["sky-habitat", "elysium", "lt-realty", "ncc-urban-retreat", "edition", "chantero", "constellation", "usquare"].includes(c.slug);
+    const feat = FEATURED.includes(c.slug);
     return `<a class="row${feat ? " featured" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
       <span class="no">${c.sheet}</span>
       <span class="ttl xl">${esc(c.title)}</span>
@@ -147,29 +109,14 @@
 
     const name = [...p.name.toUpperCase()].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
     const cutout = p.photo && /\.(webp|png)$/i.test(p.photo);
-    // Hero projects shown as stacked cards in Full; the rest live in the index rows
-    const FEATURED = ["sky-habitat", "elysium", "lt-realty", "ncc-urban-retreat", "edition", "chantero", "constellation", "usquare"];
     const featured = FEATURED.map((s) => S.cases.find((c) => c.slug === s)).filter(Boolean);
-    // Kinetic index: word, filter series (or case slug), two images for the hover loop
-    const img = (slug, k) => { const c = S.cases.find((x) => x.slug === slug); return c && c.images[k] ? c.images[k][0] : ""; };
-    const kin = [
-      ["Launches", "A", img("sky-habitat", 1), img("ncc-urban-retreat", 0)],
-      ["Identities", "B", img("bio-valley", 1), img("kuber", 1)],
-      ["Brands", "C", img("chantero", 1), img("cove-lane", 0)],
-      ["Buildings", "D", img("usquare", 0), img("thesis", 1)],
-      ["Systems", "#creative-os", img("creative-os", 0), img("creative-os", 1)],
-    ];
-    const arch = [["Usquare", "#usquare", img("usquare", 0), img("usquare", 8)], ["Thesis", "#thesis", img("thesis", 1), img("thesis", 3)]];
-    const kRow = ([w, target, a, b], i) => `<a class="k-row${i % 2 ? " right" : ""}" href="${target.startsWith("#") ? target : "#allwork"}"${target.startsWith("#") ? "" : ` data-filter="${target}"`}>
-        <span class="k-word xl">${esc(w)}</span><span class="k-thumb">${pic(a, "", "132px")}${pic(b, "", "132px")}</span></a>`;
     const logoN = S.brands.length;
 
     const html = `
     <section class="sheet stick r-hero" id="hero">
-      <div class="wrap"><p class="hello" id="hello">${hello()}</p></div>
       <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
       <div class="wrap">
-        <p class="r-line"><span class="mask"><span class="line-in">Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span></span></span></p>
+        <p class="r-line"><span class="mask"><span class="line-in">${esc(h.position)}</span></span></p>
         <div class="r-cols">${h.columns.map(([t, d]) => `<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
         <div class="r-foot"><p>${esc(h.line)}</p><span class="badge">${esc(p.available)}</span></div>
       </div>
@@ -183,7 +130,7 @@
         <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
         <span class="card-cta">View project</span></a>`).join("")}</div>
       ${chapter(1, "Work", "Projects I've led",
-        `${work.length} projects across launches, identities, brands and buildings. Every idea and strategy here is mine.`,
+        `${work.length} projects across launches, identities, brands and buildings. Each one says what the brief was and exactly what I did.`,
         ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
         ["Quick look at all work", "#allwork"])}
       <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
@@ -209,13 +156,6 @@
     <section class="sheet collage full-only" id="collage"><div class="collage-stick">
       ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5">${pic(src, "", "22vw")}</div>`; }).join("")}
       <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
-    </div></section>
-
-    <section class="sheet stick dark section full-only" id="make"><div class="wrap">
-      <div class="r-head light"><h2 class="t-display">What I make</h2><p>Five kinds of work, one way of thinking. Pick one to filter the work.</p></div>
-      <div class="kinetic">${kin.map(kRow).join("")}</div>
-      <p class="k-sub t-label">Architecture</p>
-      <div class="kinetic">${arch.map((r, i) => kRow(r, i + 1)).join("")}</div>
     </div></section>
 
     ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip">${pic(S.feature.image, f.title + ", " + f.client, "100vw")}</div>
@@ -252,16 +192,15 @@
         <div class="dash-title">
           <div class="ch-name"><span class="ch-no">4</span><b>Contact</b></div>
           <h2 class="split-title xl" aria-label="Let's talk"><span class="st-a" aria-hidden="true">Let's</span><span class="st-b" aria-hidden="true">Talk</span></h2>
-          <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Let's start a project")}">Start a project</a>
+          <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Discussing a role")}">Get in touch</a>
         </div>
         <div class="dash-grid">
           <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director or Creative Lead roles.</p></div>
           <div class="panel"><span class="t-label">Reach out if…</span><ul class="ticks"><li>You're hiring a creative lead who can think and make</li><li>You have a launch that needs one big idea</li><li>You want creative automation that keeps taste human</li></ul></div>
           <div class="panel"><span class="t-label">Email and socials</span><ul class="links">${contactList()}</ul></div>
-          <div class="panel"><span class="t-label">Explored</span><p class="explored"><b class="xl" id="exploredPct">0%</b></p><p id="exploredNote">Scroll the whole site to unlock a hidden theme.</p><button type="button" class="btn ghost" id="themeToggle" hidden>Try the Blueprint theme</button></div>
         </div>
       </div>
-      <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}. <button type="button" data-reintro>Change how you browse</button></p>
+      <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}.</p>
     </footer>`;
     window.__homeHTML = html; // read by the prerender step
     // First paint comes from the prerendered HTML in index.html. Reuse it only if its fingerprint matches what
@@ -269,7 +208,7 @@
     const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
     window.__homeHash = hash(html);
     if (app.dataset.prerendered === "home" && app.dataset.hash === window.__homeHash) {
-      delete app.dataset.prerendered; const hl = document.getElementById("hello"); if (hl) hl.innerHTML = hello();
+      delete app.dataset.prerendered;
     } else { delete app.dataset.prerendered; app.innerHTML = html; }
 
     bindGalleries(S.more);
@@ -278,9 +217,7 @@
     bindStories();
     bindRows();
     bindMusic();
-    startRotor();
     fitName();
-    explored();
     sheetStack();
     heroMotion();
     scrollFx();
@@ -364,36 +301,6 @@
     vids.forEach((v) => io.observe(v));
   }
 
-  /* ---------- Explored %: sections seen (IntersectionObserver), remembered per visitor; 100% unlocks Blueprint ---------- */
-  function setTheme(t) { t ? document.documentElement.setAttribute("data-theme", t) : document.documentElement.removeAttribute("data-theme"); store.set("theme", t || null); }
-  if (store.get("theme")) setTheme(store.get("theme"));
-  let seenIO;
-  function explored() {
-    seenIO && seenIO.disconnect();
-    const pct = document.getElementById("exploredPct"); if (!pct) return;
-    let seen; try { seen = new Set(JSON.parse(store.get("seen") || "[]")); } catch (e) { seen = new Set(); }
-    const sections = [...app.querySelectorAll(".sheet[id], .zoom[id]")].filter((s) => s.offsetParent !== null || getComputedStyle(s).display !== "none");
-    const ids = sections.map((s) => s.id);
-    const btn = document.getElementById("themeToggle"), note = document.getElementById("exploredNote");
-    const render = () => {
-      const n = ids.filter((id) => seen.has(id)).length, v = Math.round((n / ids.length) * 100);
-      pct.textContent = v + "%";
-      const done = v >= 100 || store.get("theme");
-      btn.hidden = !done;
-      note.textContent = done ? "You've seen everything. Here's a reward." : "Scroll the whole site to unlock a hidden theme.";
-      btn.textContent = document.documentElement.getAttribute("data-theme") === "blueprint" ? "Back to the original theme" : "Try the Blueprint theme";
-    };
-    // Seen = a quarter of the section, or 40% of the screen filled by it (tall sections can't show 25% at once)
-    seenIO = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting && e.intersectionRect.height >= Math.min(e.boundingClientRect.height * 0.25, innerHeight * 0.4)) {
-        if (!seen.has(e.target.id)) { seen.add(e.target.id); store.set("seen", JSON.stringify([...seen])); render(); }
-      }
-    }), { threshold: [0, 0.02, 0.05, 0.1, 0.15, 0.25, 0.5] });
-    sections.forEach((s) => seenIO.observe(s));
-    btn.onclick = () => { setTheme(document.documentElement.getAttribute("data-theme") === "blueprint" ? null : "blueprint"); render(); };
-    render();
-  }
-
   /* Hero: name + line rise from their masks after the loader; name drifts at 0.85x on scroll */
   function heroMotion() {
     const hero = document.getElementById("hero"); if (!hero || reduced || !Motion.gsap) return;
@@ -401,26 +308,6 @@
     gsap.from(hero.querySelector(".name-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay });
     gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
     gsap.to(hero.querySelector(".r-name"), { yPercent: 15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-  }
-
-  /* ---------- Rotating word: crossfade + 12px rise every 2.4s, paused while the hero is off screen ---------- */
-  let rotorTimer, rotorIO;
-  function startRotor() {
-    clearInterval(rotorTimer); rotorIO && rotorIO.disconnect();
-    const el = document.getElementById("rotor"), words = S.hero.rotor || [];
-    if (!el || reduced || words.length < 2) return;
-    let n = 0;
-    const tick = () => {
-      if (!document.body.contains(el)) return clearInterval(rotorTimer);
-      n = (n + 1) % words.length;
-      // Slides through its line mask (no opacity dip, so contrast never drops)
-      el.animate([{ transform: "none" }, { transform: "translateY(-110%)" }], { duration: 260, easing: "cubic-bezier(.78,.01,.32,1)" }).onfinish = () => {
-        el.textContent = words[n];
-        el.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
-      };
-    };
-    rotorIO = new IntersectionObserver(([e]) => { clearInterval(rotorTimer); if (e.isIntersecting) rotorTimer = setInterval(tick, 2400); });
-    rotorIO.observe(el);
   }
 
   /* ---------- Sheet stack: sticky sheets; the one being covered scales to .94 and dims over the last 30% ---------- */
@@ -596,24 +483,25 @@
   });
 
   /* ---------- Routing ---------- */
+  let routed = false; // first render vs. later navigation (focus moves to the new page only on navigation)
   function route(jumpTo) {
     const slug = location.hash.slice(1);
     const c = S.cases.find((x) => x.slug === slug);
     if (!c && slug && !jumpTo) jumpTo = slug; // shared section links like #contact land on that section
     closeLb(); storyClose(); peek.classList.remove("on");
     Motion.reset();
-    if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; }
+    if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; if (routed) focusTarget(app.querySelector(".case-top h1")); }
     else { home(); document.title = `${S.person.name} Portfolio`; Motion.top(); }
     requestAnimationFrame(() => {
       Motion.refresh();
       const t = jumpTo && document.getElementById(jumpTo);
       if (t) Motion.scrollTo(t, { immediate: true });
       document.dispatchEvent(new CustomEvent("routed"));
+      document.documentElement.classList.remove("deep");
+      routed = true;
     });
   }
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-forget]")) { store.set("vName", null); store.set("vCompany", null); const h = document.getElementById("hello"); if (h) h.innerHTML = ""; return; }
-    if (e.target.closest("[data-reintro]")) { openIntro(); return; }
     if (e.target.closest("[data-skipmain]")) { e.preventDefault(); focusTarget(app); return; }
     const home = e.target.closest("[data-home]"), jump = e.target.closest("[data-jump]");
     if (!home && !jump) return;
@@ -648,6 +536,5 @@
   window.addEventListener("hashchange", navigate);
   window.addEventListener("popstate", navigate);
 
-  if (!location.hash && !store.get("introSeen")) openIntro();
   route();
 })();
