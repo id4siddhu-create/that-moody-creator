@@ -14,8 +14,10 @@
   const system = S.cases.find((c) => c.system);
   // Selected work, in this order: real estate launches alternating with brand and identity work
   // (Creative OS has its own section after them)
-  const FEATURED = ["ajmera", "chantero", "sky-habitat", "bio-valley", "ncc-urban-retreat", "constellation", "lt-realty", "cove-lane", "elysium", "kuber"];
-  const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture" };
+  // The first QUICK_N are the flagships shown in Quick look; the rest appear in the full site
+  const FEATURED = ["ajmera", "chantero", "sky-habitat", "bio-valley", "palkhi-samaya", "constellation", "ncc-urban-retreat", "ry-codename", "lt-realty", "cove-lane", "elysium", "kuber"];
+  const QUICK_N = 6;
+  const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture", P: "Pitches" };
   const series = (c) => c.sheet[0];
 
   /* Responsive image: AVIF + WebP at 800/1400w with the JPG as fallback, real width/height (no layout shift) */
@@ -33,7 +35,7 @@
 
   const isVid = (src) => /\.mp4$/i.test(src);
   const media = (src, alt) => isVid(src)
-    ? `<video data-src="${src}" data-poster="${src.replace(/\.mp4$/i, ".jpg")}" controls playsinline preload="none" width="720" height="1280" aria-label="${esc(alt)}"></video>`
+    ? ((poster, m) => `<video data-src="${src}" data-poster="${poster}" controls playsinline preload="none" width="${m ? m[0] : 720}" height="${m ? m[1] : 1280}" aria-label="${esc(alt)}"></video>`)(src.replace(/\.mp4$/i, ".jpg"), IMG[src.replace(/\.mp4$/i, ".jpg")])
     : pic(src, alt, "(max-width: 640px) 100vw, 50vw");
   const lbAttr = (src, i, group) => (isVid(src) ? "" : ` data-lb="${group}" data-i="${i}"`);
 
@@ -84,28 +86,28 @@
     </div>`;
   }
 
-  function row(c) {
-    const feat = FEATURED.includes(c.slug);
-    return `<a class="row${feat ? " featured" : ""}" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
-      <span class="no">${c.sheet}</span>
+  function row(c, n) {
+    return `<a class="row" href="#${c.slug}" data-series="${series(c)}" data-peek="${small(c.cover)}">
+      <span class="no">${String(n + 1).padStart(2, "0")}</span>
       <span class="ttl xl">${esc(c.title)}</span>
       <span class="cl">${esc(c.client)}<br>${esc(c.year)}</span>
       <img class="rthumb" src="${small(c.cover)}" alt="" loading="lazy">
     </a>`;
   }
 
-  /* Selected work: two columns, each card at its visual's own aspect ratio (nothing is cropped).
-     Cards go to the shorter column; order:n keeps reading order when phones collapse to one column. */
-  function cardCols(list) {
-    const h = [0, 0], cols = [[], []];
-    list.forEach((c, n) => {
-      const m = IMG[c.cover], r = m ? m[1] / m[0] : 1;
-      const k = h[0] <= h[1] ? 0 : 1; h[k] += r; cols[k].push(`<a class="card${r < 0.8 ? " wide" : ""}" href="#${c.slug}" style="order:${n};aspect-ratio:${m ? m[0] + " / " + m[1] : "1 / 1"}">
-        ${pic(c.cover, "", "(max-width: 640px) 100vw, 600px")}
+  /* Selected work: rows of two cards. Within a row both cards share one height and each keeps its visual's
+     own aspect ratio (flex-grow = width / height), so nothing is cropped and reading order = DOM order. */
+  function cardRows(list) {
+    const card = (c) => {
+      const m = IMG[c.cover], w = m ? m[0] : 1, h = m ? m[1] : 1;
+      return `<a class="card" href="#${c.slug}" style="flex:${(w / h).toFixed(3)} 1 0;aspect-ratio:${w} / ${h}">
+        ${pic(c.cover, "", "(max-width: 640px) 100vw, 640px")}
         <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
-        <span class="card-cta">View project</span></a>`);
-    });
-    return cols.map((c) => `<div class="card-col">${c.join("")}</div>`).join("");
+        <span class="card-cta">View project</span></a>`;
+    };
+    const rows = [];
+    for (let i = 0; i < list.length; i += 2) rows.push(`<div class="card-row${i >= QUICK_N ? " full-only" : ""}">${list.slice(i, i + 2).map(card).join("")}</div>`);
+    return rows.join("");
   }
 
   function home() {
@@ -128,8 +130,8 @@
 
     <section class="sheet stick r-work" id="work"><div class="wrap">
       <h2 class="work-title xl"><span>Selected</span> <span class="st-b">work</span></h2>
-      <div class="cards">${cardCols(featured)}</div>
-      <p class="quick-only q-all"><button type="button" class="btn ghost" data-fullto="allwork">See all ${work.length} projects</button></p>
+      <div class="cards">${cardRows(featured)}</div>
+      <p class="quick-only q-all"><button type="button" class="btn ghost" data-openall>See all ${work.length} projects</button></p>
     </div></section>
 
     ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
@@ -147,17 +149,21 @@
           [S.about.paragraphs[0], S.about.paragraphs[1]],
           ["See the architecture", "#usquare"])}
         <div class="timeline">${S.about.timeline.map(([y, t, d]) => `<div><span class="yr">${esc(y)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
+        ${(S.nominations || []).length ? `<div class="noms"><h3 class="t-label">Award nominations</h3><ul>${S.nominations.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul></div>` : ""}
         <div class="chips full-only">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
       </div>
     </section>
 
-    <section class="sheet section full-only" id="archive"><div class="wrap">
-      <div class="r-head" id="allwork"><h2 class="t-display">All projects</h2><p>${work.length} projects across launches, identities, brands and buildings. Open any one for the brief, the idea and what I did.</p></div>
+    <section class="sheet section" id="archive"><div class="wrap">
+      <div class="r-head" id="allwork"><h2 class="t-display">All projects</h2><p>${work.length} projects across launches, identities, brands, pitches and buildings. Open any one for the brief, the idea and what I did.</p>
+        <button type="button" class="btn ghost quick-only arch-open" data-openall aria-expanded="false" aria-controls="archList">Show all ${work.length} projects</button></div>
+      <div class="arch-list" id="archList">
       <div class="seg" role="group" aria-label="Filter work">
         <button type="button" data-f="all" aria-pressed="true">All</button>
         ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
       </div>
       <div class="rows">${work.map(row).join("")}</div>
+      </div>
     </div></section>
 
     <section class="sheet alt section full-only" id="more"><div class="wrap">
@@ -211,25 +217,20 @@
       <h1 class="xl">${esc(c.title)}</h1>
       <p class="proj">${esc(c.project)}</p>
       ${c.role ? `<p class="case-role"><b>My role</b> ${esc(c.role)}</p>` : ""}
+      ${c.result ? `<p class="case-result"><b>Result</b> ${esc(c.result)}</p>` : ""}
       <div class="tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       <figure class="case-hero" data-lb="case" data-i="0">${pic(c.images[0][0], c.images[0][1], "(max-width: 640px) 100vw, 1200px", { eager: true })}</figure>
       <div class="specs">
         ${spec("The brief", c.brief)}${spec("The insight", c.insight)}
         ${spec("The idea", c.idea, "big")}
         ${spec("What we made", c.made)}
-        ${spec("Result", c.result, "result")}
       </div>
       <div class="gallery">${rest.map(([src, cap], k) => `<figure${lbAttr(src, k + 1, "case")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
       <a class="next-case" href="#${next.slug}"><span>Next</span><strong class="xl">${esc(next.title)}</strong><span class="more">See the work</span></a>
       <div class="case-end"></div>
     </div></section>`;
     bindGalleries(c.images);
-    // Title lines rise from their masks as the page fades in
-    if (!reduced && Motion.gsap && window.SplitText) {
-      const h1 = app.querySelector(".case-top h1");
-      const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "none" });
-      gsap.from(split.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .08, delay: .05 });
-    }
+    lazyVideos();
   }
 
   /* ---------- Filter (segmented control) ---------- */
@@ -266,7 +267,7 @@
   function fitName() {
     const el = app.querySelector(".r-name"); if (!el) return;
     const box = el.parentElement;
-    const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = (100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
+    const fit = () => { el.style.fontSize = "100px"; const cs = getComputedStyle(box); const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); el.style.fontSize = Math.min(208, 100 * w / el.scrollWidth) + "px"; Motion.refresh(); };
     fit(); document.fonts && document.fonts.ready.then(fit);
     if (!fitName.bound) { fitName.bound = true; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (app.querySelector(".r-name")) fitName(); }, 150); }); }
   }
@@ -278,12 +279,10 @@
     vids.forEach((v) => io.observe(v));
   }
 
-  /* Hero: name + line rise from their masks after the loader; name drifts at 0.85x on scroll */
+  /* Hero: a short fade only; the name is never clipped or moved */
   function heroMotion() {
     const hero = document.getElementById("hero"); if (!hero || reduced || !Motion.gsap) return;
-    const delay = 0.1;
-    gsap.from(hero.querySelector(".name-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay });
-    gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
+    gsap.from([hero.querySelector(".name-in"), hero.querySelector(".line-in")], { opacity: 0, duration: .15, ease: "power1.out" });
   }
 
   /* ---------- Scroll-driven effects, all on ScrollTrigger (one system, driven by Lenis) ---------- */
@@ -292,10 +291,6 @@
     const setQ = (q) => { if (por) { por.style.setProperty("--q", q); por.parentElement.style.setProperty("--q", q); } };
     setQ(1);
     if (reduced || !Motion.gsap) return;
-    // Split titles: both halves rise in once as they come into view (no pinning, no scrubbing)
-    app.querySelectorAll(".split-stage").forEach((stage) => {
-      gsap.from([stage.querySelector(".st-a"), stage.querySelector(".st-b")], { yPercent: 30, opacity: 0, duration: .8, ease: "expo.out", stagger: .06, scrollTrigger: { trigger: stage, start: "top 80%" } });
-    });
     // Chapter statements reveal word by word (grey to ink, so the text stays readable at every point)
     app.querySelectorAll(".statement").forEach((st) => {
       const ws = [...st.querySelectorAll(".w")];
@@ -403,14 +398,15 @@
           width: 64, height: 64, host: "https://www.youtube-nocookie.com",
           playerVars: { listType: "playlist", list: moods[i][1], autoplay: 1, playsinline: 1, controls: 0, rel: 0, disablekb: 1 },
           events: {
-            onReady: (e) => e.target.playVideo(),
+            onReady: (e) => { const f = e.target.getIframe(); f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); e.target.playVideo(); },
             onStateChange: (e) => setPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING),
           },
         });
       } else { yt.loadPlaylist({ listType: "playlist", list: moods[i][1] }); }
     }
-    const toggle = () => { if (!yt || !yt.getPlayerState) return; playing ? yt.pauseVideo() : yt.playVideo(); setPlaying(!playing); };
-    const skip = () => { ss.set("mood", "skip"); show(pop, false); show(pill, true); };
+    // The button shows what the player reports (onStateChange), never a guess
+    const toggle = () => { if (!yt || !yt.getPlayerState) return; playing ? yt.pauseVideo() : yt.playVideo(); };
+    const skip = () => { show(pop, false); show(pill, true); pill.focus(); };
 
     box.addEventListener("click", (e) => {
       const m = e.target.closest("[data-m]");
@@ -419,13 +415,16 @@
       if (e.target.closest("[data-toggle]")) return toggle();
       if (e.target.closest("[data-more]")) { const o = dMoods.hidden; dMoods.hidden = !o; more.setAttribute("aria-expanded", String(o)); return; }
       if (e.target.closest("[data-hide]")) { show(dock, false); show(pill, true); pill.focus(); return; }
-      if (e.target.closest("#dockPill")) { show(pill, false); if (cur < 0) show(pop, true); else show(dock, true); }
+      if (e.target.closest("#dockPill")) { show(pill, false); if (cur < 0) { show(pop, true); pop.querySelector("[data-m]").focus(); } else show(dock, true); }
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) skip(); });
 
-    // First visit this session: ask after 5 seconds. Otherwise keep a small Music button ready.
-    if (!ss.get("mood")) setTimeout(() => { if (cur < 0) show(pop, true); }, 5000);
-    else show(pill, true);
+    // Nothing pops up on its own: a small Music button opens the mood picker when the visitor wants it.
+    show(pill, true);
+    // Phones: the open player folds back into the button as soon as the page scrolls, so it never covers content
+    const narrow = matchMedia("(max-width: 640px)");
+    let sy = scrollY;
+    addEventListener("scroll", () => { if (narrow.matches && Math.abs(scrollY - sy) > 40 && (!dock.hidden || !pop.hidden)) { show(dock, false); show(pop, false); show(pill, true); } sy = scrollY; }, { passive: true });
   })();
 
   /* ---------- Routing ---------- */
@@ -451,6 +450,13 @@
     });
   }
   document.addEventListener("click", (e) => {
+    const openAll = e.target.closest("[data-openall]");
+    if (openAll) {
+      const arch = document.getElementById("archive"); arch.classList.add("open");
+      app.querySelectorAll("[data-openall]").forEach((b) => b.setAttribute("aria-expanded", "true"));
+      requestAnimationFrame(() => { Motion.refresh(); const t = document.getElementById("allwork"); Motion.scrollTo(t); focusTarget(t); });
+      return;
+    }
     const fullTo = e.target.closest("[data-fullto]");
     if (fullTo) { setPace("full"); requestAnimationFrame(() => { Motion.refresh(); const t = document.getElementById(fullTo.dataset.fullto); Motion.scrollTo(t); focusTarget(t); }); return; }
     const moreAll = e.target.closest("[data-moreall]");

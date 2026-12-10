@@ -26,13 +26,7 @@
   /* After each render (app.js fires "routed"): line reveals, image reveals, magnetic pills */
   function enhance() {
     const G = window.gsap && window.ScrollTrigger;
-    if (G && window.SplitText) {
-      app.querySelectorAll(".r-head h2:not(.split-title), .bignum b, .handoff").forEach((h) => {
-        if (h.dataset.split) return; h.dataset.split = 1;
-        const s = SplitText.create(h, { type: "lines", mask: "lines", aria: "none" });
-        gsap.from(s.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .05, scrollTrigger: { trigger: h, start: "top 85%" } });
-      });
-    }
+    // Headings are never masked or slid in: they stay readable from the first frame
     if (G) {
       app.querySelectorAll(".gallery figure, .wall figure").forEach((el) => {
         gsap.from(el, { opacity: 0, y: 32, duration: .8, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
