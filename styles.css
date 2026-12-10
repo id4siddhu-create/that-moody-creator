@@ -541,3 +541,6 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 
 /* About: freelance work as a highlighted first tag (also shown in Quick look) */
 .chips .chip-hl { background: var(--accent); color: #fff; line-height: 1.35; }
+
+/* Music dock before a mood is picked: a note icon where the video will be */
+.dock-vid .dock-note { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; fill: currentColor; opacity: .7; }

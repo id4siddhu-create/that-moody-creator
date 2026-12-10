@@ -393,8 +393,8 @@
       </section>
       <section class="dock" id="dock" hidden aria-label="Music player">
         <div class="dock-row">
-          <div class="dock-vid"><div id="ytHost"></div></div>
-          <div class="dock-info"><span>On repeat</span><b id="dockMood"></b></div>
+          <div class="dock-vid"><div id="ytHost"><svg class="dock-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></div></div>
+          <div class="dock-info"><span>On repeat</span><b id="dockMood">Pick a mood</b></div>
           <button type="button" class="dock-btn dock-play" aria-label="Pause music" data-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5v14l11-7z"/></svg></button>
           <button type="button" class="dock-btn" aria-label="Change mood" aria-expanded="false" data-more><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <button type="button" class="dock-btn" aria-label="Hide player" data-hide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
@@ -438,7 +438,7 @@
       } else { yt.loadPlaylist({ listType: "playlist", list: moods[i][1] }); }
     }
     // The button shows what the player reports (onStateChange), never a guess
-    const toggle = () => { if (!yt || !yt.getPlayerState) return; playing ? yt.pauseVideo() : yt.playVideo(); };
+    const toggle = () => { if (cur < 0) return pick(0); if (!yt || !yt.getPlayerState) return; playing ? yt.pauseVideo() : yt.playVideo(); };
     const skip = () => { show(pop, false); show(pill, true); pill.focus(); };
 
     box.addEventListener("click", (e) => {
@@ -448,12 +448,14 @@
       if (e.target.closest("[data-toggle]")) return toggle();
       if (e.target.closest("[data-more]")) { const o = dMoods.hidden; dMoods.hidden = !o; more.setAttribute("aria-expanded", String(o)); return; }
       if (e.target.closest("[data-hide]")) { show(dock, false); show(pill, true); pill.focus(); return; }
-      if (e.target.closest("#dockPill")) { show(pill, false); if (cur < 0) { show(pop, true); pop.querySelector("[data-m]").focus(); } else show(dock, true); }
+      if (e.target.closest("#dockPill")) { show(pill, false); show(dock, true); (cur < 0 ? dMoods.querySelector("[data-m]") : playBtn).focus(); }
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) skip(); });
 
-    // Nothing pops up on its own: a small Music button opens the mood picker when the visitor wants it.
-    show(pill, true);
+    // The player starts open with its moods showing; nothing plays until a mood (or play) is chosen.
+    // The chevron folds it into the small Music button.
+    dMoods.hidden = false; more.setAttribute("aria-expanded", "true");
+    show(dock, true);
     // Phones: the open player folds back into the button as soon as the page scrolls, so it never covers content
     const narrow = matchMedia("(max-width: 640px)");
     let sy = scrollY;
