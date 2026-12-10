@@ -1153,11 +1153,11 @@ window.SITE = {
       "Lately I've been building tools — Creative OS and AI-assisted workflows — so teams spend less time resizing and more time thinking.",
     ],
     timeline: [
-      ["2025 – now", "Freelance", "Performance creative and identity for D2C, fashion, furniture, tools and event brands."],
       ["2025 – now", "Senior Visualizer, Insomniacs Digital", "Joined as graphic designer. Real estate campaigns, identities and pitches for 30+ brands."],
       ["Earlier", "Co-founder, Usquare Design Lab Pvt Ltd", "~40 projects in Mumbai, Pune, Bhubaneswar and Berhampur. Design, client handling, delivery."], // TODO: add years + firm name
       ["2021", "B.Arch, VSSUT", "Bachelor of Architecture."],
     ],
+    freelance: "Freelance, 2025 – now: D2C, fashion, furniture, tools and event brands", // shown as the first tag under the timeline
     skills: ["Creative strategy", "Campaign concepts", "Art direction", "Identity systems", "Copywriting", "Performance creative", "AI image & video", "Creative automation", "Team leadership", "Architecture & spatial"],
   },
 };

@@ -538,3 +538,6 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 .rows-more { margin: 32px 0 0; max-width: none; text-align: center; }
 .rows.filtered ~ .rows-more { display: none; }
 .rows:not(.all):not(.filtered) .row:nth-child(10) { border-bottom: 1px solid var(--line); }
+
+/* About: freelance work as a highlighted first tag (also shown in Quick look) */
+.chips .chip-hl { background: var(--accent); color: #fff; line-height: 1.35; }

@@ -143,7 +143,7 @@
           ["See the architecture", "#usquare"])}
         <div class="timeline">${S.about.timeline.map(([y, t, d]) => `<div><span class="yr">${esc(y)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
         ${(S.nominations || []).length ? `<div class="noms"><h3 class="t-label">Award nominations</h3><ul>${S.nominations.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul></div>` : ""}
-        <div class="chips full-only">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+        <div class="chips">${S.about.freelance ? `<span class="chip-hl">${esc(S.about.freelance)}</span>` : ""}${S.about.skills.map((s) => `<span class="full-only">${esc(s)}</span>`).join("")}</div>
       </div>
     </section>
 
