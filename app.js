@@ -137,7 +137,7 @@
 
     <section class="sheet stick alt who" id="about">
       <div class="wrap">
-        ${chapter(2, "Practice", ["Who", "am I?"],
+        ${chapter(2, "Work experience", ["Who", "am I?"],
           "An architect who learned to sell buildings before they were built, and now leads the campaigns that launch them.",
           [S.about.paragraphs[0], S.about.paragraphs[1]],
           ["See the architecture", "#usquare"])}
