@@ -544,3 +544,6 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 
 /* Music dock before a mood is picked: a note icon where the video will be */
 .dock-vid .dock-note { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; fill: currentColor; opacity: .7; }
+
+/* Phones: heavier outline so the hero name stays legible at small sizes */
+@media (max-width: 640px) { .r-name .name-in { -webkit-text-stroke-width: 4px; } } /* half is hidden under the fill, so 4px shows as 2px */

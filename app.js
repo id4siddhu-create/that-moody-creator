@@ -15,7 +15,7 @@
   // Selected work, in this order: real estate launches alternating with brand and identity work
   // (Creative OS has its own section after them)
   // The first QUICK_N are the flagships shown in Quick look; the rest appear in the full site
-  const FEATURED = ["ajmera", "chantero", "sky-habitat", "bio-valley", "palkhi-samaya", "constellation", "ncc-urban-retreat", "ry-codename", "lt-realty", "cove-lane", "elysium", "kuber"];
+  const FEATURED = ["ajmera", "sky-habitat", "palkhi-samaya", "ry-codename", "ncc-urban-retreat", "chantero", "elysium", "lt-realty", "constellation", "bio-valley", "kuber", "cove-lane"]; // order from the Dec 2026 ACD review; first 6 = Quick look
   const QUICK_N = 6;
   const SERIES = { A: "Real estate", B: "Identity", C: "Freelance", D: "Architecture", P: "Pitches" };
   const series = (c) => c.sheet[0];
@@ -45,7 +45,7 @@
     store.set("pace", p);
     document.body.classList.toggle("quick", p === "quick");
     paceBtn.setAttribute("aria-pressed", p === "quick");
-    paceBtn.textContent = p === "quick" ? "Quick look: on" : "Quick look";
+    paceBtn.textContent = "Quick look"; // pressed state shows it is on (aria-pressed + dark fill), so the label stays short on phones
   }
   // Switching pace keeps the reader on the section they were looking at
   paceBtn.addEventListener("click", () => {
@@ -116,7 +116,7 @@
       <div class="wrap">
         <p class="r-line" aria-label="${esc(h.rotor ? "Creative lead for " + h.rotor.join(", ") : h.position)}"><span class="mask" aria-hidden="true"><span class="line-in">${h.rotor ? `Creative lead for <span class="rotor" id="rotor">${esc(h.rotor[0])}</span>` : esc(h.position)}</span></span></p>
         <p class="r-sub">${esc(h.line)}</p>
-        <div class="r-actions"><a class="btn" href="#work" data-jump="work">View work</a><span class="badge">${esc(p.available)}</span></div>
+        <div class="r-actions"><a class="btn" href="#work" data-jump="work">View work</a>${p.resume ? `<a class="btn ghost" href="${esc(p.resume)}" download="Siddharth M - Resume.pdf">Download résumé</a>` : ""}<span class="badge">${esc(p.available)}</span></div>
         <div class="strip"><span class="t-label">${logoN}+ brands, including</span>
           <div class="strip-logos">${(S.logos || []).map(([n, src]) => `<img src="${src}" alt="${esc(n)}" loading="lazy" decoding="async"${/l&t|stihl/i.test(n) ? ' class="keep"' : ""}>`).join("")}</div></div>
       </div>
@@ -177,7 +177,7 @@
           </div>
         </div>
         <div class="dash-grid">
-          <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director or Creative Lead roles.</p></div>
+          <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director, Creative Lead or Senior Art Director roles.</p></div>
           <div class="panel"><span class="t-label">Reach out if…</span><ul class="ticks"><li>You're hiring a creative lead who can think and make</li><li>You have a launch that needs one big idea</li><li>You want creative automation that keeps taste human</li></ul></div>
           <div class="panel wide"><span class="t-label">Email and socials</span><ul class="links">${contactList()}</ul></div>
         </div>
