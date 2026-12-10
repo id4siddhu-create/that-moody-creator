@@ -14,6 +14,7 @@ window.SITE = {
     email: "workwithsidd98@gmail.com",
     phone: "+91 94374 49075",
     linkedin: "https://www.linkedin.com/in/siddharth-m-561503325",
+    resume: "assets/Siddharth-M-Resume.pdf",   // one-page A4 PDF, source in D:/Claude/resume-2026
     behance: null,                            // TODO (optional)
     available: "Available from 1 March 2027 · Mumbai",
     photo: "assets/me/portrait.webp",           // transparent cut-out; portrait.jpg is the framed fallback

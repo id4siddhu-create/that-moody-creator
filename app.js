@@ -60,6 +60,7 @@
     const p = S.person, rows = [];
     if (p.email) rows.push(`<li><a href="mailto:${esc(p.email)}">Email me</a></li>`);
     if (p.linkedin) rows.push(`<li><a href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></li>`);
+    if (p.resume) rows.push(`<li><a href="${esc(p.resume)}" target="_blank" rel="noopener">Résumé (PDF)</a></li>`);
     if (p.phone) rows.push(`<li><a href="tel:${esc(p.phone.replace(/\s/g, ""))}">${esc(p.phone)}</a></li>`);
     if (p.behance) rows.push(`<li><a href="${esc(p.behance)}" target="_blank" rel="noopener">Behance</a></li>`);
     return rows.join("");
@@ -177,7 +178,10 @@
         <div class="dash-title">
           <div class="ch-name"><span class="ch-no">3</span><b>Contact</b></div>
           <h2 class="split-title xl" aria-label="Let's talk"><span class="st-a" aria-hidden="true">Let's</span><span class="st-b" aria-hidden="true">Talk</span></h2>
-          <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Discussing a role")}">Get in touch</a>
+          <div class="cta-row">
+            <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Discussing a role")}">Get in touch</a>${p.resume ? `
+            <a class="btn ghost cta-cv" href="${esc(p.resume)}" download="Siddharth M - Resume.pdf">Download résumé</a>` : ""}
+          </div>
         </div>
         <div class="dash-grid">
           <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director or Creative Lead roles.</p></div>
