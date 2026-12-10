@@ -28,7 +28,7 @@
     const set = (ext) => m[2].map((w) => `${variant(src, w, ext)} ${w}w`).join(", ");
     return `<picture><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><source type="image/webp" srcset="${set("webp")}" sizes="${sizes}"><img src="${src}" ${attrs}></picture>`;
   }
-  /* Smallest modern variant of an image, for places that need a plain URL (hover preview, story viewer) */
+  /* Smallest modern variant of an image, for places that need a plain URL (hover preview) */
   const small = (src, w = 800) => { const m = IMG[src]; return m && m[2].includes(w) ? variant(src, w, "webp") : (m && m[2].length ? variant(src, m[2][m[2].length - 1], "webp") : src); };
 
   const isVid = (src) => /\.mp4$/i.test(src);
@@ -94,18 +94,6 @@
     </a>`;
   }
 
-  /* YouTube Music: one public playlist per mood; the player loads only when asked */
-  const ytList = (url) => { try { return new URL(url).searchParams.get("list"); } catch (e) { return null; } };
-  function musicSection() {
-    const list = (S.music || []).filter(([, url]) => url && /(music\.)?youtube\.com/.test(url) && ytList(url));
-    if (!list.length) return "";
-    return `<section class="sheet dark section full-only" id="music"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">On repeat</h2><p>What's playing while I work. Pick a mood.</p></div>
-      <div class="moods">${list.map(([m, url], i) => `<button type="button" data-mood="${esc(url)}" aria-pressed="${i === 0}">${esc(m)}</button>`).join("")}</div>
-      <div class="player" id="player"><button type="button" class="btn" data-play>Play “${esc(list[0][0])}”</button><a class="more" id="ytOpen" href="${esc(list[0][1])}" target="_blank" rel="noopener">Open in YouTube Music</a></div>
-    </div></section>`;
-  }
-
   /* Selected work: two columns, each card at its visual's own aspect ratio (nothing is cropped).
      Cards go to the shorter column; order:n keeps reading order when phones collapse to one column. */
   function cardCols(list) {
@@ -122,12 +110,8 @@
 
   function home() {
     const h = S.hero, p = S.person;
-    const story = work.filter((c) => c.images.length >= 4);
     const featured = FEATURED.map((s) => S.cases.find((c) => c.slug === s)).filter(Boolean);
     const logoN = S.brands.length;
-    // Stories: label by client, but use the project title when one client has several stories
-    const cl = (c) => c.client.split(/ [·×] /)[0];
-    const dup = (c) => story.filter((x) => cl(x) === cl(c)).length > 1;
     const MORE_N = 6;
 
     const html = `
@@ -176,13 +160,6 @@
       <div class="rows">${work.map(row).join("")}</div>
     </div></section>
 
-    <section class="sheet dark section stories full-only" id="stories"><div class="wrap">
-      <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
-      <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}" aria-label="Story: ${esc(cl(c))}, ${esc(c.title)}"><i><img src="${small(c.cover)}" alt="" loading="lazy" decoding="async" width="96" height="96"></i><span>${esc(dup(c) ? c.title : cl(c))}</span></button>`).join("")}</div>
-    </div></section>
-
-    ${musicSection()}
-
     <section class="sheet alt section full-only" id="more"><div class="wrap">
       <div class="r-head"><h2 class="xl">More</h2><p>Selected singles.</p></div>
       <div class="wall">${S.more.map(([src, cap], i) => `<figure${lbAttr(src, i, "more")}${i >= MORE_N ? " hidden" : ""}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
@@ -216,9 +193,7 @@
     bindGalleries(S.more);
     lazyVideos();
     bindFilter();
-    bindStories();
     bindRows();
-    bindMusic();
     fitName();
     heroMotion();
     scrollFx();
@@ -311,24 +286,6 @@
     gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
   }
 
-  /* ---------- Music (YouTube Music playlist, loaded on demand) ---------- */
-  function bindMusic() {
-    const sec = document.getElementById("music"); if (!sec) return;
-    const player = sec.querySelector("#player");
-    let url = sec.querySelector("[data-mood]").dataset.mood, live = false;
-    const embed = (u) => `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(ytList(u))}&autoplay=1&rel=0`;
-    const load = () => { live = true; player.innerHTML = `<div class="yt-frame"><iframe title="YouTube Music playlist" src="${embed(url)}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="more" href="${esc(url)}" target="_blank" rel="noopener">Open in YouTube Music</a>`; };
-    sec.addEventListener("click", (e) => {
-      const m = e.target.closest("[data-mood]");
-      if (m) {
-        sec.querySelectorAll("[data-mood]").forEach((x) => x.setAttribute("aria-pressed", x === m));
-        url = m.dataset.mood;
-        if (live) load(); else { player.querySelector("[data-play]").textContent = `Play “${m.textContent}”`; const o = player.querySelector("#ytOpen"); if (o) o.href = url; }
-      }
-      if (e.target.closest("[data-play]")) load();
-    });
-  }
-
   /* ---------- Scroll-driven effects, all on ScrollTrigger (one system, driven by Lenis) ---------- */
   function scrollFx() {
     const por = document.getElementById("portrait");
@@ -346,7 +303,6 @@
     });
   }
 
-  /* ---------- Story viewer ---------- */
   // Dialog focus: remember what opened a viewer, keep Tab inside it while open, hand focus back on close
   let opener = null;
   const refocus = () => { if (opener && document.contains(opener)) opener.focus({ preventScroll: true }); opener = null; };
@@ -357,59 +313,6 @@
     if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
   };
-  const st = document.getElementById("story"), stImg = st.querySelector(".story-img"), stBars = st.querySelector(".story-bars"), stCap = st.querySelector(".story-cap");
-  let sCase = null, sI = 0, sTimer = 0, sList = [];
-  const DUR = 4500;
-  function storyShow(n) {
-    clearTimeout(sTimer);
-    if (n < 0) n = 0;
-    if (n >= sCase.images.length) { const k = sList.indexOf(sCase); return k < sList.length - 1 ? storyOpen(sList[k + 1]) : storyClose(); }
-    sI = n;
-    stImg.src = small(sCase.images[n][0], 1400); stImg.alt = sCase.images[n][1]; stCap.textContent = sCase.images[n][1];
-    stImg.style.animation = "none"; void stImg.offsetWidth; stImg.style.animation = "";
-    [...stBars.children].forEach((b, i) => { b.className = i < n ? "done" : i === n ? "" : ""; });
-    void stBars.offsetWidth; stBars.children[n].className = "run";
-    if (sCase.images[n + 1]) new Image().src = small(sCase.images[n + 1][0], 1400);
-    st.classList.remove("paused"); stPause.textContent = "Pause"; stPause.setAttribute("aria-pressed", "false");
-    if (!reduced) sTimer = setTimeout(() => storyShow(sI + 1), DUR);
-  }
-  // Pause / play: stops the timer and freezes the progress bar where it is
-  const stPause = st.querySelector(".story-pause");
-  function storyPause() {
-    if (st.classList.toggle("paused")) {
-      clearTimeout(sTimer); stPause.textContent = "Play"; stPause.setAttribute("aria-pressed", "true");
-    } else {
-      stPause.textContent = "Pause"; stPause.setAttribute("aria-pressed", "false");
-      if (!reduced) sTimer = setTimeout(() => storyShow(sI + 1), DUR / 2);
-    }
-  }
-  function storyOpen(c) {
-    sCase = c;
-    st.querySelector(".story-head img").src = c.cover;
-    st.querySelector(".story-head b").textContent = c.client;
-    st.querySelector(".story-head span").textContent = c.title;
-    st.querySelector(".story-open").href = "#" + c.slug;
-    stBars.innerHTML = c.images.map(() => "<span><i></i></span>").join("");
-    stBars.style.setProperty("--dur", DUR + "ms");
-    if (st.hidden) { Motion.lockScroll(true); opener = document.activeElement; }
-    st.hidden = false;
-    st.querySelector(".story-close").focus();
-    storyShow(0);
-  }
-  function storyClose() { clearTimeout(sTimer); if (!st.hidden) { st.hidden = true; Motion.lockScroll(false); refocus(); } }
-  function bindStories() {
-    sList = work.filter((c) => c.images.length >= 4);
-    app.querySelectorAll("[data-story]").forEach((b) => b.addEventListener("click", () => storyOpen(S.cases.find((c) => c.slug === b.dataset.story))));
-  }
-  st.querySelector(".story-tap.next").addEventListener("click", () => storyShow(sI + 1));
-  st.querySelector(".story-tap.prev").addEventListener("click", () => storyShow(sI - 1));
-  st.querySelector(".story-close").addEventListener("click", storyClose);
-  stPause.addEventListener("click", storyPause);
-  st.querySelector(".story-open").addEventListener("click", storyClose);
-  let tx0 = 0;
-  st.addEventListener("touchstart", (e) => { tx0 = e.touches[0].clientX; st.classList.add("paused"); clearTimeout(sTimer); }, { passive: true });
-  st.addEventListener("touchend", (e) => { st.classList.remove("paused"); const dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 50) storyShow(sI + (dx < 0 ? 1 : -1)); else if (!reduced) sTimer = setTimeout(() => storyShow(sI + 1), DUR / 2); });
-
   /* ---------- Lightbox ---------- */
   const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption");
   let lbList = [], lbI = 0;
@@ -433,13 +336,97 @@
   lb.querySelector(".lb-next").addEventListener("click", () => show(lbI + 1));
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
   document.addEventListener("keydown", (e) => {
-    if (!st.hidden) { if (e.key === "Tab") trapTab(st, e); if (e.key === "Escape") storyClose(); if (e.key === " " && !document.activeElement.closest("button, a")) { e.preventDefault(); storyPause(); } if (e.key === "ArrowRight") storyShow(sI + 1); if (e.key === "ArrowLeft") storyShow(sI - 1); return; }
     if (lb.hidden) return;
     if (e.key === "Tab") trapTab(lb, e);
     if (e.key === "Escape") closeLb();
     if (e.key === "ArrowRight") show(lbI + 1);
     if (e.key === "ArrowLeft") show(lbI - 1, -1);
   });
+
+  /* ---------- Music: mood pop-up 5s after the site opens, then a floating player (bottom right) ----------
+     One public YouTube playlist per mood (content.js -> music). Uses the YouTube IFrame API so our own
+     button can play and pause. Asked once per browser session; nothing loads from YouTube until a mood is picked. */
+  (function music() {
+    const ytList = (url) => { try { return new URL(url).searchParams.get("list"); } catch (e) { return null; } };
+    const moods = (S.music || []).map(([m, url]) => [m, ytList(url), url]).filter(([, id]) => id);
+    if (!moods.length) return;
+    const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+    const chips = moods.map(([m], i) => `<button type="button" data-m="${i}">${esc(m)}</button>`).join("");
+    const box = document.createElement("div");
+    box.className = "tunes";
+    box.innerHTML = `
+      <section class="mood-pop" id="moodPop" hidden role="dialog" aria-labelledby="moodTitle">
+        <button type="button" class="tn-x" data-skip aria-label="No music, close">✕</button>
+        <p class="tn-k">On repeat</p>
+        <h2 id="moodTitle">What's your mood?</h2>
+        <p class="tn-sub">Pick one and browse to the music I work to. Pause it any time.</p>
+        <div class="tn-moods">${chips}</div>
+        <button type="button" class="tn-skip" data-skip>No music, thanks</button>
+      </section>
+      <section class="dock" id="dock" hidden aria-label="Music player">
+        <div class="dock-row">
+          <div class="dock-vid"><div id="ytHost"></div></div>
+          <div class="dock-info"><span>On repeat</span><b id="dockMood"></b></div>
+          <button type="button" class="dock-btn dock-play" aria-label="Pause music" data-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5v14l11-7z"/></svg></button>
+          <button type="button" class="dock-btn" aria-label="Change mood" aria-expanded="false" data-more><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+          <button type="button" class="dock-btn" aria-label="Hide player" data-hide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+        </div>
+        <div class="tn-moods dock-moods" hidden>${chips}<a href="" target="_blank" rel="noopener" id="ytOpen">Open in YouTube Music</a></div>
+      </section>
+      <button type="button" class="dock-pill" id="dockPill" hidden aria-label="Show music player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Music</span></button>`;
+    document.body.appendChild(box);
+    const pop = box.querySelector("#moodPop"), dock = box.querySelector("#dock"), pill = box.querySelector("#dockPill");
+    const playBtn = dock.querySelector("[data-toggle]"), more = dock.querySelector("[data-more]"), dMoods = dock.querySelector(".dock-moods");
+    let yt = null, cur = -1, playing = false, apiP = null;
+
+    const api = () => apiP || (apiP = new Promise((res) => {
+      if (window.YT && YT.Player) return res();
+      const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev && prev(); res(); };
+      const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+    }));
+    const setPlaying = (on) => {
+      playing = on; dock.classList.toggle("on", on);
+      playBtn.setAttribute("aria-label", on ? "Pause music" : "Play music");
+      pill.classList.toggle("on", on);
+    };
+    const mark = () => box.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.m === cur));
+    const show = (el, on) => { el.hidden = !on; if (on) requestAnimationFrame(() => el.classList.add("in")); else el.classList.remove("in"); };
+
+    async function pick(i) {
+      cur = i; mark(); ss.set("mood", "set");
+      dock.querySelector("#dockMood").textContent = moods[i][0];
+      dock.querySelector("#ytOpen").href = moods[i][2];
+      show(pop, false); show(pill, false); show(dock, true);
+      await api();
+      if (!yt) {
+        yt = new YT.Player("ytHost", {
+          width: 64, height: 64, host: "https://www.youtube-nocookie.com",
+          playerVars: { listType: "playlist", list: moods[i][1], autoplay: 1, playsinline: 1, controls: 0, rel: 0, disablekb: 1 },
+          events: {
+            onReady: (e) => e.target.playVideo(),
+            onStateChange: (e) => setPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING),
+          },
+        });
+      } else { yt.loadPlaylist({ listType: "playlist", list: moods[i][1] }); }
+    }
+    const toggle = () => { if (!yt || !yt.getPlayerState) return; playing ? yt.pauseVideo() : yt.playVideo(); setPlaying(!playing); };
+    const skip = () => { ss.set("mood", "skip"); show(pop, false); show(pill, true); };
+
+    box.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-m]");
+      if (m) { pick(+m.dataset.m); dMoods.hidden = true; more.setAttribute("aria-expanded", "false"); return; }
+      if (e.target.closest("[data-skip]")) return skip();
+      if (e.target.closest("[data-toggle]")) return toggle();
+      if (e.target.closest("[data-more]")) { const o = dMoods.hidden; dMoods.hidden = !o; more.setAttribute("aria-expanded", String(o)); return; }
+      if (e.target.closest("[data-hide]")) { show(dock, false); show(pill, true); pill.focus(); return; }
+      if (e.target.closest("#dockPill")) { show(pill, false); if (cur < 0) show(pop, true); else show(dock, true); }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) skip(); });
+
+    // First visit this session: ask after 5 seconds. Otherwise keep a small Music button ready.
+    if (!ss.get("mood")) setTimeout(() => { if (cur < 0) show(pop, true); }, 5000);
+    else show(pill, true);
+  })();
 
   /* ---------- Routing ---------- */
   let prevCase = null; // case we just left, so Back lands on its card
@@ -448,7 +435,7 @@
     const slug = location.hash.slice(1);
     const c = S.cases.find((x) => x.slug === slug);
     if (!c && slug && !jumpTo) jumpTo = slug; // shared section links like #contact land on that section
-    closeLb(); storyClose(); peek.classList.remove("on");
+    closeLb(); peek.classList.remove("on");
     Motion.reset();
     if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; if (routed) focusTarget(app.querySelector(".case-top h1")); }
     else { home(); document.title = `${S.person.name} Portfolio`; Motion.top(); }
