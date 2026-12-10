@@ -547,3 +547,7 @@ body.quick #archive:not(.open) .arch-list { display: none; }
 
 /* Phones: heavier outline so the hero name stays legible at small sizes */
 @media (max-width: 640px) { .r-name .name-in { -webkit-text-stroke-width: 4px; } } /* half is hidden under the fill, so 4px shows as 2px */
+
+/* Case: status line (launched / pitch won) under My role */
+.case-status { max-width: 720px; margin: 12px 0 0; padding: 16px 20px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 10%, var(--panel-2)); }
+.case-status b { display: block; font: 500 12px/1.3 var(--f-body); letter-spacing: .02em; color: var(--accent); margin-bottom: 4px; }

@@ -215,12 +215,14 @@
       <h1 class="xl">${esc(c.title)}</h1>
       <p class="proj">${esc(c.project)}</p>
       ${c.role ? `<p class="case-role"><b>My role</b> ${esc(c.role)}</p>` : ""}
+      ${c.status ? `<p class="case-status"><b>Status</b> ${esc(c.status)}</p>` : ""}
       ${c.result ? `<p class="case-result"><b>Result</b> ${esc(c.result)}</p>` : ""}
       <div class="tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       <figure class="case-hero" data-lb="case" data-i="0">${pic(c.images[0][0], c.images[0][1], "(max-width: 640px) 100vw, 1200px", { eager: true })}</figure>
       <div class="specs">
         ${spec("The brief", c.brief)}${spec("The insight", c.insight)}
         ${spec("The idea", c.idea, "big")}
+        ${spec("How I led", c.led)}
         ${spec("What we made", c.made)}
       </div>
       <div class="gallery">${rest.map(([src, cap], k) => `<figure${lbAttr(src, k + 1, "case")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>

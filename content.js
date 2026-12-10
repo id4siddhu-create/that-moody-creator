@@ -82,7 +82,9 @@ window.SITE = {
       brief: "Launch a luxury 3 & 4 BHK tower in Miyapur on an unusual offer: pay 10% now and nothing till possession.",
       insight: "Buyers don't fear the price, they fear committing money before they see value. The offer had to feel like a rule change, not a discount.",
       idea: "Put \"Pay Later\" where people always pay first — parking gates, metro counters, airport check-ins. One picture explains a post-paid home. Teasers built suspense (\"Pause\", \"Before you sign anything\"), then the launch, a countdown, humour and FOMO routes kept it running.",
-      role: "Led a team of 4+: concept, campaign strategy and art direction across every stage. I presented the work to the client.",
+      role: "Led a team of 4: concept, campaign strategy and art direction across every stage. I presented the work to the client.",
+      status: "Launched: ran in market, teaser to launch.",
+      led: "A team of 4 across design, copy and motion. I picked which routes went to Urbanrise and set the visual system, \"Pay Later\" placed in everyday pay-first moments, which the team adapted across teasers, launch, print and WhatsApp. I ran the client feedback rounds and turned each one into clear changes for the team, and signed off every output before it went out.",
       made: "Teasers in 4 routes, launch creatives, countdown, print banners (5×5 to 10×5 ft), 4-page brochure, WhatsApp creatives, channel-partner invite (ITC Kohenur).",
       result: null, // TODO: leads / CPL / site visits from the account manager
       images: [
@@ -108,7 +110,9 @@ window.SITE = {
       brief: "Introduce a premium 3 & 4 BHK project in Panathur before it could even be named.",
       insight: "The architecture's defining feature was the curve. That was the brand.",
       idea: "One idea carried through everything: the curve. Spiral staircases and portals in the teasers, curved frames in the launch, a glowing arc over the city, and copy that bends the same way — \"Living ahead of the curve is old. With the curve is new.\"",
-      role: "Led a team of 4+: creative direction, five visual routes, copy and design; full and mini brochures. I presented the work to the client.",
+      role: "Led a team of 4: creative direction, five visual routes, copy and design; full and mini brochures. I presented the work to the client.",
+      status: "Launched: ran in market, codename teasers to launch.",
+      led: "A team of 4 across design, copy and motion. I picked which of the routes went to Sumadhura and set the visual system around one device, the curve, which the team carried through the teasers, launch hoardings and both brochures. I ran the client feedback rounds and turned each one into clear changes for the team, and signed off every output before it went out.",
       made: "Codename teasers, Life in Focus, Frame of Life, Bengaluru in a New Radius, Life in Its Element, launch hoardings, 23-page and 14-page brochures.",
       result: null,
       images: [
@@ -337,7 +341,9 @@ window.SITE = {
       brief: "Launch a boutique community of 4 & 5 BHK luxury villas off Hennur Road, from ₹5.49 Cr.",
       insight: "At ₹5 Cr+, buyers have seen every amenity list. Loud luxury reads as common; real exclusivity is quiet. Rarity, not volume, is what they're paying for.",
       idea: "Teased as \"Luxury That Whispers\", launched as \"This is luxury, mastered. A boutique retreat where rarity defines value.\" Classical arches became the device that carries everything: they frame the lifestyle visuals on the site wall, open up the brochure and set the tone of the teasers, with Kannada lockups beside the English.",
-      role: "Led a team of 4+: concept, campaign line and art direction across teasers, launch, OOH, site branding and brochure. I presented the work to the client.",
+      role: "Led a team of 4: concept, campaign line and art direction across teasers, launch, OOH, site branding and brochure. I presented the work to the client.",
+      status: "Launched: ran in market, teasers to launch and on-site branding.",
+      led: "A team of 4 across design, copy and motion. I picked which routes went to NCC Urban and set the visual system around the classical arch, with Kannada lockups beside the English, which the team adapted across teasers, hoardings, the site wall, experience-centre panels and the brochure. I ran the client feedback rounds and turned each one into clear changes for the team, and signed off every output before it went out.",
       made: "Teasers, launch hoardings, site wall with arch frames, experience-centre panels, brochure, #TBPInsights leadership posts.",
       result: null,
       images: [
@@ -618,6 +624,7 @@ window.SITE = {
       insight: "Families in Kandivali outgrow their homes but not their neighbourhood. Upgrading has usually meant choosing between more space and staying close to the life they know.",
       idea: "Some things stop being luxuries and become non-negotiable. Four launch routes grew from that thought: The Non-Negotiable Life, The Perfect Fit, Your Life, Unboxed, and For Those Who Know, alongside identity options and the brochure.",
       role: "Concept, campaign lines and art direction across the routes, identity, brochure and hoarding films.",
+      status: "Launched: the client chose The Non-Negotiable Life, which ran in market.",
       made: "Four launch routes with OOH and print, identity options and palette, brochure spreads, two animated hoarding films.",
       result: null,
       images: [
@@ -880,6 +887,7 @@ window.SITE = {
       insight: "Bengaluru has reinvented itself four times: a garden city, a science lab, a code capital, a global back office. Each era was built for the city, not for the people living in it.",
       idea: "Four codenames, each with its own mark, copy and key visuals: The Fifth Season (the one built for you), The Forever Season, Paper Planes (a childhood fold, a better place to land) and First Light.",
       role: "Pitch: naming, logo design, copy and art direction.",
+      status: "Pitch won: the client chose The Fifth Season.",
       made: "Four codenames with marks, copy and key visuals.",
       result: null,
       images: [
