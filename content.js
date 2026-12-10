@@ -106,7 +106,7 @@ window.SITE = {
       brief: "Introduce a premium 3 & 4 BHK project in Panathur before it could even be named.",
       insight: "The architecture's defining feature was the curve. That was the brand.",
       idea: "One idea carried through everything: the curve. Spiral staircases and portals in the teasers, curved frames in the launch, a glowing arc over the city, and copy that bends the same way — \"Living ahead of the curve is old. With the curve is new.\"",
-      role: "Led the team: creative direction, five visual routes, copy and design; full and mini brochures.",
+      role: "Led a team of 4+: creative direction, five visual routes, copy and design; full and mini brochures. I presented the work to the client.",
       made: "Codename teasers, Life in Focus, Frame of Life, Bengaluru in a New Radius, Life in Its Element, launch hoardings, 23-page and 14-page brochures.",
       result: null,
       images: [

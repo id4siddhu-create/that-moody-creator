@@ -44,7 +44,12 @@
     paceBtn.setAttribute("aria-pressed", p === "quick");
     paceBtn.textContent = p === "quick" ? "Quick look: on" : "Quick look";
   }
-  paceBtn.addEventListener("click", () => setPace(document.body.classList.contains("quick") ? "full" : "quick"));
+  // Switching pace keeps the reader on the section they were looking at
+  paceBtn.addEventListener("click", () => {
+    const at = [...app.querySelectorAll("section[id], footer[id]")].find((s) => s.offsetHeight && s.getBoundingClientRect().bottom > 80);
+    setPace(document.body.classList.contains("quick") ? "full" : "quick");
+    requestAnimationFrame(() => { Motion.refresh(); if (at && at.offsetHeight) Motion.scrollTo(at, { immediate: true }); });
+  });
   setPace(store.get("pace") || "full");
 
   /* ---------- Home ---------- */
@@ -101,45 +106,42 @@
   }
 
   function home() {
-    const h = S.hero, p = S.person, f = S.feature && S.cases.find((c) => c.slug === S.feature.slug);
+    const h = S.hero, p = S.person;
     const story = work.filter((c) => c.images.length >= 4);
-    const floats = [["sky-habitat", 1], ["elysium", 0], ["chantero", 1], ["ncc-urban-retreat", 3], ["constellation", 0], ["edition", 4], ["usquare", 0], ["cove-lane", 0]]
-      .map(([s, k]) => { const c = S.cases.find((x) => x.slug === s); return c && c.images[k] ? c.images[k][0] : null; }).filter(Boolean);
-    const POS = [[4, 12, 22, .35], [72, 8, 20, .6], [10, 62, 18, .8], [78, 58, 19, .45], [40, 2, 16, 1.0], [30, 78, 17, .55], [58, 82, 15, .9], [88, 34, 13, .7]];
-
-    const name = [...p.name.toUpperCase()].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
-    const cutout = p.photo && /\.(webp|png)$/i.test(p.photo);
     const featured = FEATURED.map((s) => S.cases.find((c) => c.slug === s)).filter(Boolean);
     const logoN = S.brands.length;
+    // Stories: label by client, but use the project title when one client has several stories
+    const cl = (c) => c.client.split(/ [·×] /)[0];
+    const dup = (c) => story.filter((x) => cl(x) === cl(c)).length > 1;
+    const MORE_N = 6;
 
     const html = `
     <section class="sheet stick r-hero" id="hero">
       <div class="name-bleed"><h1 class="r-name xl" aria-label="${esc(p.name)}"><span class="mask"><span class="name-in">${esc(p.name)}</span></span></h1></div>
       <div class="wrap">
         <p class="r-line"><span class="mask"><span class="line-in">${esc(h.position)}</span></span></p>
-        <div class="r-cols">${h.columns.map(([t, d]) => `<div><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
-        <div class="r-foot"><p>${esc(h.line)}</p><span class="badge">${esc(p.available)}</span></div>
+        <p class="r-sub">${esc(h.line)}</p>
+        <div class="r-actions"><a class="btn" href="#work" data-jump="work">View work</a><span class="badge">${esc(p.available)}</span></div>
+        <div class="strip"><span class="t-label">${logoN}+ brands, including</span>
+          <div class="strip-logos">${(S.logos || []).map(([n, src]) => `<img src="${src}" alt="${esc(n)}" loading="lazy" decoding="async"${/l&t|stihl/i.test(n) ? ' class="keep"' : ""}>`).join("")}</div></div>
       </div>
     </section>
 
-    <section class="sheet stick r-work" id="work">
-      ${splitTitle("Selected", "Work", "", "workStage")}
-      <div class="wrap">
-      <div class="cards full-only">${featured.map((c) => `<a class="card" href="#${c.slug}">
+    <section class="sheet stick r-work" id="work"><div class="wrap">
+      <h2 class="work-title xl"><span>Selected</span> <span class="st-b">work</span></h2>
+      <div class="cards">${featured.map((c) => `<a class="card" href="#${c.slug}">
         ${pic(c.cover, "", "(max-width: 640px) 100vw, 1200px")}
         <span class="card-meta"><span class="t-label">${esc(c.client)}, ${esc(c.year)}</span><b class="t-display">${esc(c.title)}</b></span>
         <span class="card-cta">View project</span></a>`).join("")}</div>
-      ${chapter(1, "Work", "Projects I've led",
-        `${work.length} projects across launches, identities, brands and buildings. Each one says what the brief was and exactly what I did.`,
-        ["Real estate launches for L&T Realty, Urbanrise, Sumadhura and more, from teaser to OOH to performance.", "Freelance work for D2C, fashion, furniture and event brands, plus identity systems and my architecture practice."],
-        ["Quick look at all work", "#allwork"])}
-      <div class="r-head" id="allwork"><h3 class="t-display"><span class="full-only">More projects</span><span class="quick-only">All work</span></h3><p>Open any project for the brief, the idea and the work.</p></div>
-      <div class="seg" role="group" aria-label="Filter work">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
-      </div>
-      <div class="rows">${work.map(row).join("")}</div>
+      <p class="quick-only q-all"><button type="button" class="btn ghost" data-fullto="allwork">See all ${work.length} projects</button></p>
     </div></section>
+
+    ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
+      ${chapter(1, "Systems", "Creative OS", system.insight,
+        ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
+        ["See how it works", "#" + system.slug])}
+      <a href="#${system.slug}">${pic(system.cover, "Creative OS layered editor", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>
+    </div></section>` : ""}
 
     <section class="sheet stick alt who" id="about">
       ${splitTitle("Who", "Am I?", p.photo ? `<div class="portrait" id="portrait"><img src="${p.photo}" alt="Portrait of ${esc(p.name)}" width="786" height="1106" loading="lazy" decoding="async"></div>` : "", "whoStage")}
@@ -149,55 +151,43 @@
           [S.about.paragraphs[0], S.about.paragraphs[1]],
           ["See the architecture", "#usquare"])}
         <div class="timeline">${S.about.timeline.map(([y, t, d]) => `<div><span class="yr">${esc(y)}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span></div>`).join("")}</div>
-        <div class="chips">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
+        <div class="chips full-only">${S.about.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>
       </div>
     </section>
 
-    <section class="sheet collage full-only" id="collage"><div class="collage-stick">
-      ${floats.map((src, i) => { const [x, y, w, d] = POS[i % POS.length]; return `<div class="float" data-depth="${d}" style="left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:4/5">${pic(src, "", "22vw")}</div>`; }).join("")}
-      <h2><span>Concept.</span><span>Craft.</span><span>Launch.</span></h2>
+    <section class="sheet section full-only" id="archive"><div class="wrap">
+      <div class="r-head" id="allwork"><h2 class="t-display">All projects</h2><p>${work.length} projects across launches, identities, brands and buildings. Open any one for the brief, the idea and what I did.</p></div>
+      <div class="seg" role="group" aria-label="Filter work">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        ${Object.keys(SERIES).map((k) => `<button type="button" data-f="${k}" aria-pressed="false">${SERIES[k]}</button>`).join("")}
+      </div>
+      <div class="rows">${work.map(row).join("")}</div>
     </div></section>
-
-    ${f ? `<section class="zoom full-only" id="zoom"><div class="zoom-clip">${pic(S.feature.image, f.title + ", " + f.client, "100vw")}</div>
-      <a class="zoom-cap" href="#${f.slug}"><span class="t-label">${esc(f.client)}, ${esc(f.year)}</span><b class="t-display">${esc(f.title)}</b></a></section>` : ""}
 
     <section class="sheet dark section stories full-only" id="stories"><div class="wrap">
       <div class="r-head light"><h2 class="xl">Stories</h2><p>Every campaign, told in a few taps.</p></div>
-      <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}"><i><img src="${small(c.cover)}" alt="" loading="lazy" decoding="async" width="96" height="96"></i><span>${esc(c.client.split(/ [·×] /)[0])}</span></button>`).join("")}</div>
-    </div></section>
-
-    ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
-      ${chapter(3, "Systems", "Creative OS", system.insight,
-        ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
-        ["See how it works", "#" + system.slug])}
-      <a href="#${system.slug}">${pic(system.cover, "Creative OS layered editor", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>
-      <p class="os-more"><a class="more" href="#${system.slug}">See how it works</a></p>
-    </div></section>` : ""}
-
-    <section class="sheet section" id="brands"><div class="wrap">
-      <div class="bignum"><b class="xl">${logoN}+</b><p>Brands I've designed for, from India's biggest developers to D2C labels and my own architecture practice.</p></div>
-      <div class="logos">${(S.logos || []).map(([n, src]) => `<div class="logo"><img src="${src}" alt="${esc(n)}" loading="lazy"${/l&t|stihl/i.test(n) ? ' class="keep"' : ""}></div>`).join("")}</div>
-      <p class="also">Also: ${S.brands.filter((b) => !(S.logos || []).some(([n]) => b.toLowerCase().includes(n.toLowerCase().split(" ")[0]))).map(esc).join(", ")}.</p>
+      <div class="rings">${story.map((c) => `<button type="button" class="ring" data-story="${c.slug}" aria-label="Story: ${esc(cl(c))}, ${esc(c.title)}"><i><img src="${small(c.cover)}" alt="" loading="lazy" decoding="async" width="96" height="96"></i><span>${esc(dup(c) ? c.title : cl(c))}</span></button>`).join("")}</div>
     </div></section>
 
     ${musicSection()}
 
-    <section class="sheet alt section" id="more"><div class="wrap">
+    <section class="sheet alt section full-only" id="more"><div class="wrap">
       <div class="r-head"><h2 class="xl">More</h2><p>Selected singles.</p></div>
-      <div class="wall">${S.more.map(([src, cap], i) => `<figure${lbAttr(src, i, "more")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
+      <div class="wall">${S.more.map(([src, cap], i) => `<figure${lbAttr(src, i, "more")}${i >= MORE_N ? " hidden" : ""}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
+      ${S.more.length > MORE_N ? `<p class="more-all"><button type="button" class="btn ghost" data-moreall>See all ${S.more.length}</button></p>` : ""}
     </div></section>
 
     <footer class="sheet dark contact" id="contact">
       <div class="dash wrap">
         <div class="dash-title">
-          <div class="ch-name"><span class="ch-no">4</span><b>Contact</b></div>
+          <div class="ch-name"><span class="ch-no">3</span><b>Contact</b></div>
           <h2 class="split-title xl" aria-label="Let's talk"><span class="st-a" aria-hidden="true">Let's</span><span class="st-b" aria-hidden="true">Talk</span></h2>
           <a class="btn cta-main" href="mailto:${esc(p.email)}?subject=${encodeURIComponent("Discussing a role")}">Get in touch</a>
         </div>
         <div class="dash-grid">
           <div class="panel"><span class="t-label">Availability</span><p class="avail">${esc(p.available.replace(" · ", ", "))}</p><p>Associate Creative Director or Creative Lead roles.</p></div>
           <div class="panel"><span class="t-label">Reach out if…</span><ul class="ticks"><li>You're hiring a creative lead who can think and make</li><li>You have a launch that needs one big idea</li><li>You want creative automation that keeps taste human</li></ul></div>
-          <div class="panel"><span class="t-label">Email and socials</span><ul class="links">${contactList()}</ul></div>
+          <div class="panel wide"><span class="t-label">Email and socials</span><ul class="links">${contactList()}</ul></div>
         </div>
       </div>
       <p class="foot wrap">${esc(p.name)}, ${esc(p.city)}.</p>
@@ -234,12 +224,13 @@
       <p class="kicker">${esc(c.client)}, ${esc(c.year)}</p>
       <h1 class="xl">${esc(c.title)}</h1>
       <p class="proj">${esc(c.project)}</p>
+      ${c.role ? `<p class="case-role"><b>My role</b> ${esc(c.role)}</p>` : ""}
       <div class="tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       <figure class="case-hero" data-lb="case" data-i="0">${pic(c.images[0][0], c.images[0][1], "(max-width: 640px) 100vw, 1200px", { eager: true })}</figure>
       <div class="specs">
         ${spec("The brief", c.brief)}${spec("The insight", c.insight)}
         ${spec("The idea", c.idea, "big")}
-        ${spec("My role", c.role)}${spec("What we made", c.made)}
+        ${spec("What we made", c.made)}
         ${spec("Result", c.result, "result")}
       </div>
       <div class="gallery">${rest.map(([src, cap], k) => `<figure${lbAttr(src, k + 1, "case")}>${media(src, cap)}<figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>
@@ -247,11 +238,11 @@
       <div class="case-end"></div>
     </div></section>`;
     bindGalleries(c.images);
-    // Title lines rise from their masks once the wipe has lifted
+    // Title lines rise from their masks as the page fades in
     if (!reduced && Motion.gsap && window.SplitText) {
       const h1 = app.querySelector(".case-top h1");
       const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "none" });
-      gsap.from(split.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .08, delay: wiping ? .75 : .1 });
+      gsap.from(split.lines, { yPercent: 110, duration: .9, ease: "expo.out", stagger: .08, delay: .05 });
     }
   }
 
@@ -304,7 +295,7 @@
   /* Hero: name + line rise from their masks after the loader; name drifts at 0.85x on scroll */
   function heroMotion() {
     const hero = document.getElementById("hero"); if (!hero || reduced || !Motion.gsap) return;
-    const delay = document.querySelector(".loader") ? 1.1 : 0.1;
+    const delay = 0.1;
     gsap.from(hero.querySelector(".name-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay });
     gsap.from(hero.querySelector(".line-in"), { yPercent: 110, duration: .9, ease: "expo.out", delay: delay + .2 });
     gsap.to(hero.querySelector(".r-name"), { yPercent: 15, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
@@ -423,7 +414,19 @@
     stImg.style.animation = "none"; void stImg.offsetWidth; stImg.style.animation = "";
     [...stBars.children].forEach((b, i) => { b.className = i < n ? "done" : i === n ? "" : ""; });
     void stBars.offsetWidth; stBars.children[n].className = "run";
+    if (sCase.images[n + 1]) new Image().src = small(sCase.images[n + 1][0], 1400);
+    st.classList.remove("paused"); stPause.textContent = "Pause"; stPause.setAttribute("aria-pressed", "false");
     if (!reduced) sTimer = setTimeout(() => storyShow(sI + 1), DUR);
+  }
+  // Pause / play: stops the timer and freezes the progress bar where it is
+  const stPause = st.querySelector(".story-pause");
+  function storyPause() {
+    if (st.classList.toggle("paused")) {
+      clearTimeout(sTimer); stPause.textContent = "Play"; stPause.setAttribute("aria-pressed", "true");
+    } else {
+      stPause.textContent = "Pause"; stPause.setAttribute("aria-pressed", "false");
+      if (!reduced) sTimer = setTimeout(() => storyShow(sI + 1), DUR / 2);
+    }
   }
   function storyOpen(c) {
     sCase = c;
@@ -446,6 +449,7 @@
   st.querySelector(".story-tap.next").addEventListener("click", () => storyShow(sI + 1));
   st.querySelector(".story-tap.prev").addEventListener("click", () => storyShow(sI - 1));
   st.querySelector(".story-close").addEventListener("click", storyClose);
+  stPause.addEventListener("click", storyPause);
   st.querySelector(".story-open").addEventListener("click", storyClose);
   let tx0 = 0;
   st.addEventListener("touchstart", (e) => { tx0 = e.touches[0].clientX; st.classList.add("paused"); clearTimeout(sTimer); }, { passive: true });
@@ -474,7 +478,7 @@
   lb.querySelector(".lb-next").addEventListener("click", () => show(lbI + 1));
   lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
   document.addEventListener("keydown", (e) => {
-    if (!st.hidden) { if (e.key === "Tab") trapTab(st, e); if (e.key === "Escape") storyClose(); if (e.key === "ArrowRight") storyShow(sI + 1); if (e.key === "ArrowLeft") storyShow(sI - 1); return; }
+    if (!st.hidden) { if (e.key === "Tab") trapTab(st, e); if (e.key === "Escape") storyClose(); if (e.key === " " && !document.activeElement.closest("button, a")) { e.preventDefault(); storyPause(); } if (e.key === "ArrowRight") storyShow(sI + 1); if (e.key === "ArrowLeft") storyShow(sI - 1); return; }
     if (lb.hidden) return;
     if (e.key === "Tab") trapTab(lb, e);
     if (e.key === "Escape") closeLb();
@@ -483,6 +487,7 @@
   });
 
   /* ---------- Routing ---------- */
+  let prevCase = null; // case we just left, so Back lands on its card
   let routed = false; // first render vs. later navigation (focus moves to the new page only on navigation)
   function route(jumpTo) {
     const slug = location.hash.slice(1);
@@ -492,16 +497,22 @@
     Motion.reset();
     if (c) { caseView(c); Motion.top(); document.title = `${c.title} · ${S.person.name}`; if (routed) focusTarget(app.querySelector(".case-top h1")); }
     else { home(); document.title = `${S.person.name} Portfolio`; Motion.top(); }
+    const from = !c && prevCase && app.querySelector(`a[href="#${prevCase}"]`); prevCase = c ? c.slug : null;
     requestAnimationFrame(() => {
       Motion.refresh();
       const t = jumpTo && document.getElementById(jumpTo);
       if (t) Motion.scrollTo(t, { immediate: true });
+      else if (from && from.offsetParent) { Motion.scrollTo(from, { immediate: true, offset: -120 }); from.focus({ preventScroll: true }); }
       document.dispatchEvent(new CustomEvent("routed"));
       document.documentElement.classList.remove("deep");
       routed = true;
     });
   }
   document.addEventListener("click", (e) => {
+    const fullTo = e.target.closest("[data-fullto]");
+    if (fullTo) { setPace("full"); requestAnimationFrame(() => { Motion.refresh(); const t = document.getElementById(fullTo.dataset.fullto); Motion.scrollTo(t); focusTarget(t); }); return; }
+    const moreAll = e.target.closest("[data-moreall]");
+    if (moreAll) { app.querySelectorAll(".wall figure[hidden]").forEach((f) => (f.hidden = false)); lazyVideos(); moreAll.parentElement.remove(); Motion.refresh(); return; }
     if (e.target.closest("[data-skipmain]")) { e.preventDefault(); focusTarget(app); return; }
     const home = e.target.closest("[data-home]"), jump = e.target.closest("[data-jump]");
     if (!home && !jump) return;
@@ -518,20 +529,17 @@
     if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
     t.focus({ preventScroll: t !== app });
   }
-  /* Page transition: a black sheet rises (900ms, radius 28→0), the page swaps behind it, then it lifts and the title lines rise */
-  const curtain = Object.assign(document.createElement("div"), { className: "wipe" });
-  document.body.appendChild(curtain);
+  /* Page transition: a quick fade (150ms out, 200ms in); content is never covered */
   let lastHash = location.hash, wiping = false;
   function navigate() {
     if (location.hash === lastHash) return; lastHash = location.hash;
     const isCase = S.cases.some((c) => "#" + c.slug === location.hash);
     if (reduced || !Motion.gsap || wiping || !(isCase || app.querySelector(".case-top"))) return route();
     wiping = true;
-    gsap.timeline({ onComplete: () => { wiping = false; } })
-      .fromTo(curtain, { yPercent: 100, borderTopLeftRadius: 28, borderTopRightRadius: 28, visibility: "visible" }, { yPercent: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: .9, ease: "expo.inOut" })
-      .add(() => route())
-      .to(curtain, { yPercent: -100, duration: .7, ease: "expo.inOut", delay: .05 })
-      .set(curtain, { visibility: "hidden" });
+    gsap.to(app, { opacity: 0, duration: .15, ease: "power1.out", onComplete: () => {
+      route(); wiping = false;
+      gsap.to(app, { opacity: 1, duration: .2, ease: "power1.out" });
+    } });
   }
   window.addEventListener("hashchange", navigate);
   window.addEventListener("popstate", navigate);
