@@ -130,9 +130,9 @@
 
     ${system ? `<section class="sheet alt section" id="system"><div class="wrap">
       ${chapter(1, "Systems", ["Creative", "OS"], system.insight,
-        ["A brief becomes a structured campaign brain, AI proposes routes, and nothing is produced until a person approves one.", "Brand, legal and RERA layers stay locked, so teams spend less time resizing and more time thinking."],
+        ["Ask in one sentence. The system drafts the brief, the plan, the ideas and every size, and stops for a person's approval at each step.", "Version 2 adds Meta and Google ad campaigns, where no budget is spent without a separate yes. Logos and legal lines stay locked."],
         ["See how it works", "#" + system.slug])}
-      <a href="#${system.slug}">${pic(system.cover, "Creative OS layered editor", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>
+      <a href="#${system.slug}">${pic(system.cover, "Creative OS home screen: a request box above three items waiting for approval", "(max-width: 640px) 100vw, 1200px", { cls: "os-shot" })}</a>
     </div></section>` : ""}
 
     <section class="sheet stick alt who" id="about">
