@@ -12,7 +12,7 @@ window.SITE = {
     role: "Creative Lead · Architect",
     city: "Mumbai",
     email: "workwithsidd98@gmail.com",
-    phone: "+91 94374 49075",
+    phone: "+91 70088 25643",
     linkedin: "https://www.linkedin.com/in/siddharth-m-561503325",
     resume: "assets/Siddharth-M-Resume.pdf",   // one-page A4 PDF, source in D:/Claude/resume-2026
     behance: null,                            // TODO (optional)
@@ -52,7 +52,7 @@ window.SITE = {
 
   hero: {
     line: "Architect turned creative lead, with 5+ years in design. I build campaigns, brands and the AI-assisted systems that ship them.",
-    sub: "Trained as an architect, ran my own design firm, now leading campaigns, identities and pitches at Insomniacs Digital. Concept to launch, brand to performance, idea to automation.",
+    sub: "Trained as an architect, ran my own design firm, then led campaigns, identities and pitches at Insomniacs Digital. Concept to launch, brand to performance, idea to automation.",
     position: "Creative lead who turns briefs into brands people want.",
     rotor: ["D2C brands", "brand identities", "campaign pitches", "AI workflows", "launch campaigns"], // rolls after "Creative lead for"
     columns: [
@@ -1163,11 +1163,11 @@ window.SITE = {
   about: {
     paragraphs: [
       "I'm an architect by training (B.Arch, VSSUT, 2021). In college I co-founded an architecture and interiors firm and delivered around 40 projects across Mumbai, Pune, Bhubaneswar and Berhampur — client meetings, budgets, site teams and all.",
-      "I moved into advertising as a graphic designer and grew into Senior Visualizer at Insomniacs Digital. I now take projects from brief to launch: positioning, campaign routes, identity, OOH, print, performance and film.",
+      "I moved into advertising as a graphic designer and grew into Senior Visualizer at Insomniacs Digital, where I worked until December 2026. I take projects from brief to launch: positioning, campaign routes, identity, OOH, print, performance and film.",
       "Lately I've been building tools — Creative OS and AI-assisted workflows — so teams spend less time resizing and more time thinking.",
     ],
     timeline: [
-      ["2025 – now", "Senior Visualizer, Insomniacs Digital", "Joined as graphic designer. Campaigns, identities and pitches for 30+ brands."],
+      ["2025 – 2026", "Senior Visualizer, Insomniacs Digital", "Joined as graphic designer. Campaigns, identities and pitches for 30+ brands."],
       ["2017 – 2025", "Co-founder, Usquare Design Lab Pvt Ltd", "Started in college. ~40 projects in Mumbai, Pune, Bhubaneswar and Berhampur. Design, client handling, delivery. Launched Behomly, the company's brand, in 2023."],
       ["2021", "B.Arch, VSSUT", "Bachelor of Architecture."],
     ],
